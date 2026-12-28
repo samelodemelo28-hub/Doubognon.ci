@@ -1,0 +1,6 @@
+{
+  "name": "Proxi, services à domicile",
+  "description": "Application de mise en relation entre particuliers et prestataires de services à domicile : recherche par métier et proximité, suivi de mission, avis et tableaux de bord.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

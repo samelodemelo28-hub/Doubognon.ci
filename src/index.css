@@ -1,0 +1,2453 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #eceef1;
+  --bg-grad: none;
+  --menu-grad: #4a2511;
+  --card: #ffffff;
+  --card-subtle: #e5e7eb;
+  --ink: #111111;
+  --mute: #4b5563;
+  --grey-btn: #e5e7eb;
+  --grey-btn-hover: #d8dce2;
+  --blue: #4a2511;
+  --blue-hover: #381a0b;
+  --green-deep: #381a0b;
+  --green-mid: #4a2511;
+  --green-sage: #8c5a34;
+  --brown: #4a2511;
+  --brown-hover: #381a0b;
+  --violet: #7c3aed;
+  --violet-hover: #6d28d9;
+  --sun: #4a2511;
+  --sun-hover: #381a0b;
+  --gold: #ffd60a;
+  --gold-hover: #f2ca00;
+  --line: #d7dbe0;
+  --emerald: #0a8f46;
+  --sky-green: #4a2511;
+  --sky-green-soft: #ffd60a;
+  --font-body: "PP Neue Montreal", "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: "PP Neue Montreal", "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #161618;
+  --bg-grad: none;
+  --menu-grad: #3d2112;
+  --card: #222225;
+  --card-subtle: #2b2b30;
+  --ink: #f4f4f6;
+  --mute: #b0b3bb;
+  --grey-btn: #323338;
+  --grey-btn-hover: #3f4047;
+  --blue: #e0b084;
+  --blue-hover: #f0ccb0;
+  --green-deep: #3d2112;
+  --green-mid: #5a331c;
+  --green-sage: #8c5a34;
+  --brown: #8f5b34;
+  --brown-hover: #a86c3e;
+  --violet: #a78bfa;
+  --violet-hover: #8b5cf6;
+  --sun: #c08457;
+  --sun-hover: #a86c3e;
+  --line: #3a3a40;
+  --emerald: #34d399;
+  --sky-green: #e0b084;
+  --sky-green-soft: #f3d5b5;
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.01em;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+  }
+
+  /* Clean solid neutral grey background — zero pattern clutter for fluid reading */
+  body {
+    background-image: none;
+  }
+
+  .dark body {
+    background-image: none;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    &:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.022em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Marquee animation for "Nos services en images" */
+.proxi-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: proxi-defile 58s linear infinite;
+}
+
+.proxi-marquee-track:hover,
+.proxi-marquee-track:active {
+  animation-play-state: paused;
+}
+
+/* Right-to-left continuous scrolling row for provider profiles per trade */
+.proxi-profiles-track {
+  display: flex;
+  width: max-content;
+  animation: proxi-defile 22s linear infinite;
+}
+
+.proxi-profiles-track:hover,
+.proxi-profiles-track:active,
+.proxi-profiles-track:focus-within {
+  animation-play-state: paused;
+}
+
+/* Right-to-left scrolling client testimonials stream */
+.proxi-reviews-track {
+  display: flex;
+  width: max-content;
+  animation: proxi-defile 36s linear infinite;
+}
+
+.proxi-reviews-track:hover,
+.proxi-reviews-track:active,
+.proxi-reviews-track:focus-within,
+.proxi-reviews-track.is-paused {
+  animation-play-state: paused;
+}
+
+/* Continuous auto-scrolling showcase for provider completed works (Réalisations) */
+.proxi-works-track {
+  display: flex;
+  width: max-content;
+  animation: proxi-defile 46s linear infinite;
+}
+
+.proxi-works-track:hover,
+.proxi-works-track:active,
+.proxi-works-track:focus-within,
+.proxi-works-track.is-paused {
+  animation-play-state: paused;
+}
+
+/* Progressive spotlight testimonial reveal */
+.proxi-review-pop {
+  animation: proxi-monte 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Smooth scroll-reveal animation (GPU-accelerated opacity + transform) */
+.proxi-reveal {
+  opacity: 0;
+  transform: translateY(20px) scale(0.985);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.proxi-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@keyframes proxi-defile {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Detailed animated welcome story scene (28s loop, 8 synchronized stages) */
+.ps-anim {
+  animation-duration: 28s;
+  animation-iteration-count: infinite;
+  animation-timing-function: cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+
+.ps-linear {
+  animation-duration: 28s;
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
+
+/* Technician journey + opacity (fades while seated inside taxi) */
+.ps-pro-x {
+  animation-name: ps-journey-x;
+}
+
+@keyframes ps-journey-x {
+  0%,
+  26% {
+    transform: translateX(118px);
+    opacity: 1;
+  }
+  28%,
+  39% {
+    transform: translateX(118px);
+    opacity: 0;
+  }
+  40% {
+    transform: translateX(254px);
+    opacity: 0;
+  }
+  42% {
+    transform: translateX(254px);
+    opacity: 1;
+  }
+  48%,
+  83% {
+    transform: translateX(332px);
+    opacity: 1;
+  }
+  88% {
+    transform: translateX(258px);
+    opacity: 1;
+  }
+  90%,
+  98% {
+    transform: translateX(258px);
+    opacity: 0;
+  }
+  99% {
+    transform: translateX(118px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(118px);
+    opacity: 1;
+  }
+}
+
+/* Technician facing direction */
+.ps-pro-flip {
+  transform-origin: 0 0;
+  animation-name: ps-face-dir;
+}
+
+@keyframes ps-face-dir {
+  0%,
+  82% {
+    transform: scaleX(1);
+  }
+  84%,
+  97% {
+    transform: scaleX(-1);
+  }
+  98%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/* Stride bounce while walking short distance to/from curb */
+.ps-pro-bob {
+  animation-name: ps-bob-gate;
+}
+
+@keyframes ps-bob-gate {
+  0%,
+  41%,
+  49%,
+  82%,
+  89%,
+  100% {
+    transform: translateY(0px);
+  }
+  43%,
+  46%,
+  84%,
+  87% {
+    transform: translateY(-2.4px);
+  }
+  44.5%,
+  47.5%,
+  85.5% {
+    transform: translateY(0.4px);
+  }
+}
+
+.ps-pro-shadow {
+  transform-origin: 0 0;
+  animation-name: ps-shadow-pulse;
+}
+
+@keyframes ps-shadow-pulse {
+  0%,
+  26%,
+  42%,
+  82%,
+  88%,
+  100% {
+    opacity: 0.36;
+  }
+  28%,
+  40%,
+  90%,
+  99% {
+    opacity: 0;
+  }
+}
+
+/* Leg swings for curb <-> house walk */
+.ps-leg-l {
+  transform-origin: 0 0;
+  animation-name: ps-leg-swing-l;
+}
+.ps-leg-r {
+  transform-origin: 0 0;
+  animation-name: ps-leg-swing-r;
+}
+
+@keyframes ps-leg-swing-l {
+  0%,
+  41%,
+  49%,
+  82%,
+  89%,
+  100% {
+    transform: rotate(0deg);
+  }
+  43%,
+  46%,
+  84%,
+  87% {
+    transform: rotate(22deg);
+  }
+  44.5%,
+  47.5%,
+  85.5% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes ps-leg-swing-r {
+  0%,
+  41%,
+  49%,
+  82%,
+  89%,
+  100% {
+    transform: rotate(0deg);
+  }
+  43%,
+  46%,
+  84%,
+  87% {
+    transform: rotate(-18deg);
+  }
+  44.5%,
+  47.5%,
+  85.5% {
+    transform: rotate(22deg);
+  }
+}
+
+/* Front arm: phone -> wave taxi -> wrench repair -> receive cash -> wave goodbye */
+.ps-arm-front {
+  transform-origin: 0 0;
+  animation-name: ps-arm-action;
+}
+
+@keyframes ps-arm-action {
+  0%,
+  11% {
+    transform: rotate(6deg);
+  }
+  14%,
+  20% {
+    transform: rotate(-56deg);
+  }
+  22%,
+  26% {
+    transform: rotate(-98deg);
+  }
+  28%,
+  48% {
+    transform: rotate(-8deg);
+  }
+  50%,
+  54%,
+  58%,
+  61% {
+    transform: rotate(-76deg);
+  }
+  52%,
+  56%,
+  60% {
+    transform: rotate(-44deg);
+  }
+  64%,
+  72% {
+    transform: rotate(-62deg);
+  }
+  75%,
+  81% {
+    transform: rotate(-118deg);
+  }
+  77%,
+  79% {
+    transform: rotate(-90deg);
+  }
+  84%,
+  100% {
+    transform: rotate(8deg);
+  }
+}
+
+.ps-arm-back {
+  transform-origin: 0 0;
+  animation-name: ps-arm-carry;
+}
+
+@keyframes ps-arm-carry {
+  0%,
+  41%,
+  49%,
+  82%,
+  89%,
+  100% {
+    transform: rotate(4deg);
+  }
+  43%,
+  46%,
+  84%,
+  87% {
+    transform: rotate(-14deg);
+  }
+}
+
+.ps-toolbox {
+  animation-name: ps-toolbox-vis;
+}
+
+@keyframes ps-toolbox-vis {
+  0%,
+  48% {
+    opacity: 1;
+  }
+  50%,
+  82% {
+    opacity: 0;
+  }
+  84%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.ps-wrench {
+  opacity: 0;
+  animation-name: ps-show-wrench;
+}
+
+@keyframes ps-show-wrench {
+  0%,
+  49% {
+    opacity: 0;
+  }
+  50%,
+  62% {
+    opacity: 1;
+  }
+  63%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.ps-pro-phone {
+  opacity: 0;
+  animation-name: ps-pro-phone-on;
+}
+
+@keyframes ps-pro-phone-on {
+  0%,
+  11% {
+    opacity: 0;
+  }
+  13%,
+  21% {
+    opacity: 1;
+  }
+  23%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.ps-ping {
+  opacity: 0;
+  transform-origin: 0 0;
+  animation-name: ps-ping-pop;
+}
+
+@keyframes ps-ping-pop {
+  0%,
+  11% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  13%,
+  21% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  23%,
+  100% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+}
+
+/* Signal arc from client phone to Atelier */
+.ps-signal {
+  stroke-dasharray: 310;
+  stroke-dashoffset: 310;
+  opacity: 0;
+  animation-name: ps-signal-send;
+}
+
+@keyframes ps-signal-send {
+  0%,
+  4% {
+    stroke-dashoffset: 310;
+    opacity: 0;
+  }
+  6% {
+    opacity: 0.95;
+  }
+  12% {
+    stroke-dashoffset: 0;
+    opacity: 0.95;
+  }
+  15%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+/* Client arm: phone order -> hand cash -> wave goodbye */
+.ps-client-arm {
+  transform-origin: 0 0;
+  animation-name: ps-client-gesture;
+}
+
+@keyframes ps-client-gesture {
+  0%,
+  2% {
+    transform: rotate(28deg);
+  }
+  4%,
+  12% {
+    transform: rotate(-10deg);
+  }
+  16%,
+  61% {
+    transform: rotate(24deg);
+  }
+  63%,
+  72% {
+    transform: rotate(-18deg);
+  }
+  75%,
+  82% {
+    transform: rotate(-74deg);
+  }
+  77%,
+  79% {
+    transform: rotate(-48deg);
+  }
+  86%,
+  100% {
+    transform: rotate(28deg);
+  }
+}
+
+.ps-client-phone {
+  animation-name: ps-client-phone-glow;
+}
+
+@keyframes ps-client-phone-glow {
+  0%,
+  2% {
+    opacity: 0.5;
+  }
+  4%,
+  13% {
+    opacity: 1;
+  }
+  16%,
+  100% {
+    opacity: 0.35;
+  }
+}
+
+/* Doors */
+.ps-house-door {
+  transform-origin: 0 0;
+  animation-name: ps-house-door-swing;
+}
+
+@keyframes ps-house-door-swing {
+  0%,
+  41% {
+    transform: scaleX(1);
+  }
+  43%,
+  49% {
+    transform: scaleX(0.14);
+  }
+  51%,
+  81% {
+    transform: scaleX(1);
+  }
+  83%,
+  89% {
+    transform: scaleX(0.14);
+  }
+  91%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.ps-shop-door {
+  transform-origin: 0 0;
+  animation-name: ps-shop-door-swing;
+}
+
+@keyframes ps-shop-door-swing {
+  0%,
+  19% {
+    transform: scaleX(1);
+  }
+  21%,
+  26% {
+    transform: scaleX(0.18);
+  }
+  28%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/* Repair glow & sparkles */
+.ps-work-glow {
+  opacity: 0;
+  animation-name: ps-glow-on;
+}
+
+@keyframes ps-glow-on {
+  0%,
+  49% {
+    opacity: 0;
+  }
+  52%,
+  61% {
+    opacity: 0.9;
+  }
+  64%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.ps-sparkles {
+  opacity: 0;
+  transform-origin: 0 0;
+  animation-name: ps-work-sparkles;
+}
+
+@keyframes ps-work-sparkles {
+  0%,
+  51% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  54%,
+  58% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  56%,
+  60% {
+    opacity: 0.4;
+    transform: scale(0.8);
+  }
+  63%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+/* Step 6: Cash payment glides smoothly from client to technician */
+.ps-cash-pay {
+  opacity: 0;
+  animation-name: ps-cash-handover;
+}
+
+@keyframes ps-cash-handover {
+  0%,
+  62% {
+    opacity: 0;
+    transform: translate(378px, 134px) scale(0.75);
+  }
+  64% {
+    opacity: 1;
+    transform: translate(374px, 130px) scale(1);
+  }
+  69% {
+    opacity: 1;
+    transform: translate(344px, 128px) scale(1.08);
+  }
+  72% {
+    opacity: 1;
+    transform: translate(338px, 132px) scale(1);
+  }
+  74%,
+  100% {
+    opacity: 0;
+    transform: translate(338px, 134px) scale(0.7);
+  }
+}
+
+/* Step 7a: 5-star review popup above client */
+.ps-review-pop {
+  opacity: 0;
+  transform-origin: 0 0;
+  animation-name: ps-review-bubble;
+}
+
+@keyframes ps-review-bubble {
+  0%,
+  72% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.55);
+  }
+  74%,
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  84%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.85);
+  }
+}
+
+/* Step 7b: Validée ✓ green pill above technician */
+.ps-validated {
+  opacity: 0;
+  transform-origin: 0 0;
+  animation-name: ps-validated-bubble;
+}
+
+@keyframes ps-validated-bubble {
+  0%,
+  73% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.55);
+  }
+  75%,
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  84%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.85);
+  }
+}
+
+/* Detailed Taxi animation: arrives from left -> stops Atelier -> drives to Maison -> leaves right; returns flipped from right -> picks up -> exits left */
+.ps-taxi-x {
+  animation-name: ps-taxi-route;
+}
+
+@keyframes ps-taxi-route {
+  0%,
+  20% {
+    transform: translateX(-125px);
+  }
+  26%,
+  29% {
+    transform: translateX(110px);
+  }
+  37%,
+  41% {
+    transform: translateX(250px);
+  }
+  47%,
+  83% {
+    transform: translateX(570px);
+  }
+  89%,
+  91% {
+    transform: translateX(256px);
+  }
+  99% {
+    transform: translateX(-130px);
+  }
+  100% {
+    transform: translateX(-125px);
+  }
+}
+
+.ps-taxi-flip {
+  transform-origin: 0 0;
+  animation-name: ps-taxi-dir;
+}
+
+@keyframes ps-taxi-dir {
+  0%,
+  82% {
+    transform: scaleX(1);
+  }
+  83%,
+  99% {
+    transform: scaleX(-1);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.ps-taxi-rider {
+  opacity: 0;
+  animation-name: ps-rider-vis;
+}
+
+@keyframes ps-rider-vis {
+  0%,
+  27% {
+    opacity: 0;
+  }
+  28%,
+  39% {
+    opacity: 1;
+  }
+  40%,
+  89% {
+    opacity: 0;
+  }
+  90%,
+  99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.ps-taxi-bounce {
+  animation-name: ps-car-bounce;
+}
+
+@keyframes ps-car-bounce {
+  0%,
+  26%,
+  29%,
+  37%,
+  83%,
+  89%,
+  91%,
+  100% {
+    transform: translateY(0);
+  }
+  22%,
+  24%,
+  31%,
+  33%,
+  35%,
+  43%,
+  45%,
+  85%,
+  87%,
+  93%,
+  95%,
+  97% {
+    transform: translateY(-1.2px);
+  }
+}
+
+.ps-wheel {
+  transform-origin: 0 0;
+  animation-name: ps-wheel-spin;
+  animation-timing-function: linear;
+}
+
+@keyframes ps-wheel-spin {
+  0%,
+  20% {
+    transform: rotate(0deg);
+  }
+  26%,
+  29% {
+    transform: rotate(540deg);
+  }
+  37%,
+  41% {
+    transform: rotate(900deg);
+  }
+  47%,
+  83% {
+    transform: rotate(1500deg);
+  }
+  89%,
+  91% {
+    transform: rotate(2160deg);
+  }
+  99%,
+  100% {
+    transform: rotate(2880deg);
+  }
+}
+
+/* Gentle palm breeze & drifting clouds */
+.ps-palm {
+  transform-origin: 0 0;
+  animation: ps-sway 4.8s ease-in-out infinite alternate;
+}
+
+@keyframes ps-sway {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(2.1deg);
+  }
+}
+
+.ps-cloud {
+  animation: ps-drift 26s ease-in-out infinite alternate;
+}
+
+@keyframes ps-drift {
+  from {
+    transform: translateX(-12px);
+  }
+  to {
+    transform: translateX(18px);
+  }
+}
+
+.ps-progress {
+  transform-origin: left center;
+  animation-name: ps-bar-fill;
+}
+
+@keyframes ps-bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* 8 synchronized story captions */
+.ps-cap {
+  opacity: 0;
+  transform: translateY(3px);
+}
+.ps-c0 {
+  animation-name: ps-cap-0;
+}
+.ps-c1 {
+  animation-name: ps-cap-1;
+}
+.ps-c2 {
+  animation-name: ps-cap-2;
+}
+.ps-c3 {
+  animation-name: ps-cap-3;
+}
+.ps-c4 {
+  animation-name: ps-cap-4;
+}
+.ps-c5 {
+  animation-name: ps-cap-5;
+}
+.ps-c6 {
+  animation-name: ps-cap-6;
+}
+.ps-c7 {
+  animation-name: ps-cap-7;
+}
+
+@keyframes ps-cap-0 {
+  0%,
+  11% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  12.5%,
+  100% {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+@keyframes ps-cap-1 {
+  0%,
+  11.5% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  13%,
+  21% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  22.5%,
+  100% {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+@keyframes ps-cap-2 {
+  0%,
+  21.5% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  23%,
+  39% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  40.5%,
+  100% {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+@keyframes ps-cap-3 {
+  0%,
+  39.5% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  41%,
+  48% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  49.5%,
+  100% {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+@keyframes ps-cap-4 {
+  0%,
+  48.5% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  50%,
+  61% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  62.5%,
+  100% {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+@keyframes ps-cap-5 {
+  0%,
+  61.5% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  63%,
+  72% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  73.5%,
+  100% {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+@keyframes ps-cap-6 {
+  0%,
+  72.5% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  74%,
+  82% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  83.5%,
+  100% {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+@keyframes ps-cap-7 {
+  0%,
+  82.5% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  84%,
+  98% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+/* 4-step story carousel animation */
+.proxi-film-slide {
+  opacity: 0;
+  animation: proxi-film-cycle 16s infinite;
+}
+.proxi-film-slide:nth-child(2) {
+  animation-delay: 4s;
+}
+.proxi-film-slide:nth-child(3) {
+  animation-delay: 8s;
+}
+.proxi-film-slide:nth-child(4) {
+  animation-delay: 12s;
+}
+
+@keyframes proxi-film-cycle {
+  0%,
+  23% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  25%,
+  100% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Subtle entrance & duo float */
+.proxi-entree {
+  animation: proxi-monte 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes proxi-monte {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.proxi-float-a {
+  animation: proxi-flotte 3s ease-in-out infinite alternate;
+}
+.proxi-float-b {
+  animation: proxi-flotte 3s ease-in-out -1.5s infinite alternate;
+}
+
+@keyframes proxi-flotte {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proxi-marquee-track,
+  .proxi-profiles-track,
+  .proxi-reviews-track,
+  .proxi-works-track,
+  .proxi-review-pop,
+  .ps-anim,
+  .ps-linear,
+  .ps-palm,
+  .ps-cloud,
+  .proxi-film-slide,
+  .proxi-entree,
+  .proxi-float-a,
+  .proxi-float-b {
+    animation: none !important;
+  }
+  .ps-pro-x {
+    transform: translateX(226px);
+  }
+  .ps-c2 {
+    opacity: 1;
+    transform: none;
+  }
+  .proxi-film-slide {
+    opacity: 1;
+    position: static;
+  }
+  .proxi-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Safe area padding for fixed bottom bar */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Twitter-style like pop animation */
+.proxi-like-pop {
+  animation: proxi-heart-pop 0.36s cubic-bezier(0.17, 0.89, 0.32, 1.49);
+}
+
+@keyframes proxi-heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.32);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Slide-over drawer animation */
+.proxi-drawer-in {
+  animation: proxi-slide-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes proxi-slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Smooth slogan rotation fade */
+.proxi-slogan-fade {
+  animation: proxi-slogan-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes proxi-slogan-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Compact background-free Home Story Scene: 9s per scenario x 10 rotating trades */
+.hs-dash {
+  stroke-dasharray: 6 6;
+  animation: hs-dash-flow 1.8s linear infinite;
+}
+
+@keyframes hs-dash-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+/* Car drives from left building -> stops to pick up provider -> drives to DOMICILE -> returns */
+.hs-car-move {
+  animation: hs-drive-loop var(--hs-dur, 9s) cubic-bezier(0.45, 0.05, 0.25, 1) both;
+}
+
+@keyframes hs-drive-loop {
+  0%,
+  12% {
+    transform: translateX(88px) scaleX(1);
+    opacity: 1;
+  }
+  34%,
+  72% {
+    transform: translateX(258px) scaleX(1);
+    opacity: 1;
+  }
+  75% {
+    transform: translateX(312px) scaleX(-1);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: translateX(142px) scaleX(-1);
+    opacity: 1;
+  }
+}
+
+/* Provider exits left building, climbs into car, exits car & enters house, returns to car */
+.hs-pro-walk {
+  animation: hs-pro-route var(--hs-dur, 9s) cubic-bezier(0.45, 0.05, 0.25, 1) both;
+}
+
+@keyframes hs-pro-route {
+  0% {
+    transform: translateX(52px);
+    opacity: 0;
+  }
+  3% {
+    transform: translateX(56px);
+    opacity: 1;
+  }
+  10% {
+    transform: translateX(102px);
+    opacity: 1;
+  }
+  12%,
+  33% {
+    transform: translateX(106px);
+    opacity: 0;
+  }
+  35% {
+    transform: translateX(278px);
+    opacity: 0;
+  }
+  38% {
+    transform: translateX(282px);
+    opacity: 1;
+  }
+  44%,
+  64% {
+    transform: translateX(344px);
+    opacity: 1;
+  }
+  67%,
+  68% {
+    transform: translateX(332px);
+    opacity: 1;
+  }
+  72% {
+    transform: translateX(284px);
+    opacity: 1;
+  }
+  74%,
+  93% {
+    transform: translateX(284px);
+    opacity: 0;
+  }
+  95% {
+    transform: translateX(98px);
+    opacity: 1;
+  }
+  99%,
+  100% {
+    transform: translateX(56px);
+    opacity: 0;
+  }
+}
+
+/* Provider head visible inside car cabin window while driving */
+.hs-rider-in {
+  opacity: 0;
+  animation: hs-rider-show var(--hs-dur, 9s) linear both;
+}
+
+@keyframes hs-rider-show {
+  0%,
+  11% {
+    opacity: 0;
+  }
+  13%,
+  34% {
+    opacity: 1;
+  }
+  36%,
+  72% {
+    opacity: 0;
+  }
+  74%,
+  94% {
+    opacity: 1;
+  }
+  96%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Client (la particulière) steps out of the house as provider arrives */
+.hs-client-walk {
+  animation: hs-client-route var(--hs-dur, 9s) cubic-bezier(0.45, 0.05, 0.25, 1) both;
+}
+
+@keyframes hs-client-route {
+  0%,
+  34% {
+    transform: translateX(358px);
+    opacity: 0.7;
+  }
+  42%,
+  66% {
+    transform: translateX(318px);
+    opacity: 1;
+  }
+  74%,
+  100% {
+    transform: translateX(358px);
+    opacity: 0.7;
+  }
+}
+
+/* Scenario-specific mini work prop (e.g. bricks, sparkles, bulb, drops) */
+.hs-prop-stage {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hs-prop-show var(--hs-dur, 9s) ease-in-out both;
+}
+
+@keyframes hs-prop-show {
+  0%,
+  42% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.85);
+  }
+  47%,
+  65% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: translateY(-2px) scale(0.9);
+  }
+}
+
+/* Progressive brick stacking for Maçon scenario */
+.hs-brick-1 {
+  opacity: 0;
+  animation: hs-b1 var(--hs-dur, 9s) ease-out both;
+}
+.hs-brick-2 {
+  opacity: 0;
+  animation: hs-b2 var(--hs-dur, 9s) ease-out both;
+}
+.hs-brick-3 {
+  opacity: 0;
+  animation: hs-b3 var(--hs-dur, 9s) ease-out both;
+}
+
+@keyframes hs-b1 {
+  0%,
+  44% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  48%,
+  66% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  71%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes hs-b2 {
+  0%,
+  49% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  53%,
+  66% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  71%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes hs-b3 {
+  0%,
+  55% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  59%,
+  66% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  71%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Subtle strut bounce for walking characters */
+.hs-step-bob {
+  animation: hs-bump 0.36s ease-in-out infinite alternate;
+}
+
+.hs-bob {
+  animation: hs-bump 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes hs-bump {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-1.2px);
+  }
+}
+
+.hs-wave-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hs-ring 2.2s ease-out infinite;
+}
+
+@keyframes hs-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+.hs-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hs-twinkle var(--hs-dur, 9s) ease-in-out both;
+}
+
+@keyframes hs-twinkle {
+  0%,
+  44%,
+  68%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  50%,
+  63% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* Vibrating bright green dot for bold "En ligne" badge on profile cards & Employees banner */
+.proxi-live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: #22c55e;
+  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+  animation: proxi-live-vibe 1.6s ease-out infinite;
+}
+
+@keyframes proxi-live-vibe {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75);
+  }
+  65% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+  }
+}
+
+/* Distinct Employees view staggered card animation */
+.proxi-emp-in {
+  animation: proxi-emp-rise 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes proxi-emp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Smooth Finary-style top sponsored banner entrance animation */
+.proxi-promo-in {
+  animation: proxi-promo-slide 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes proxi-promo-slide {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Smooth full-screen Search Pop-up entrance */
+.proxi-search-in {
+  animation: proxi-search-fade 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes proxi-search-fade {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Sponsored top ticker slide transition */
+.proxi-ad-slide {
+  animation: proxi-ad-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes proxi-ad-in {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Completed missions: stacked fanning notebook / banknote hover effect */
+.proxi-work-deck {
+  position: relative;
+  perspective: 950px;
+  isolation: isolate;
+}
+
+.proxi-work-sheet-1,
+.proxi-work-sheet-2 {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.9rem;
+  pointer-events: none;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease,
+    box-shadow 0.42s ease;
+}
+
+.proxi-work-sheet-1 {
+  z-index: -1;
+  background: linear-gradient(135deg, #f3e5d4 0%, #e6f0f5 100%);
+  border: 1px solid rgba(107, 62, 38, 0.25);
+  transform: translate(0px, 0px) rotate(0deg);
+  opacity: 0.72;
+}
+
+.proxi-work-sheet-2 {
+  z-index: -2;
+  background: linear-gradient(135deg, #fde68a 0%, #f5d0a9 100%);
+  border: 1px solid rgba(180, 83, 9, 0.25);
+  transform: translate(0px, 0px) rotate(0deg);
+  opacity: 0.55;
+}
+
+.dark .proxi-work-sheet-1 {
+  background: linear-gradient(135deg, #4b2f1f 0%, #243340 100%);
+  border-color: rgba(255, 214, 10, 0.22);
+}
+
+.dark .proxi-work-sheet-2 {
+  background: linear-gradient(135deg, #5c3a14 0%, #3d2415 100%);
+  border-color: rgba(255, 214, 10, 0.18);
+}
+
+.proxi-work-front {
+  position: relative;
+  z-index: 1;
+  transform-origin: left center;
+  transition:
+    transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.proxi-work-deck:hover .proxi-work-front,
+.proxi-work-deck:focus-visible .proxi-work-front {
+  transform: translateY(-6px) rotateY(-9deg) rotate(-1deg);
+  box-shadow: 12px 18px 28px -12px rgba(24, 14, 8, 0.38);
+}
+
+.proxi-work-deck:hover .proxi-work-sheet-1,
+.proxi-work-deck:focus-visible .proxi-work-sheet-1 {
+  transform: translate(7px, -2px) rotate(3.5deg);
+  opacity: 0.95;
+  box-shadow: 0 10px 20px -10px rgba(24, 14, 8, 0.28);
+}
+
+.proxi-work-deck:hover .proxi-work-sheet-2,
+.proxi-work-deck:focus-visible .proxi-work-sheet-2 {
+  transform: translate(13px, 2px) rotate(7deg);
+  opacity: 0.88;
+  box-shadow: 0 12px 22px -12px rgba(24, 14, 8, 0.24);
+}
+
+.proxi-hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.proxi-hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Dynamic Weather Sky inside HomeStoryScene (pluie, soleil, jour, nuit) */
+.wx-phase-in {
+  animation: wx-phase-fade 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes wx-phase-fade {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.wx-cloud-drift {
+  animation: wx-drift-x 7s ease-in-out infinite alternate;
+}
+
+.wx-cloud-drift-slow {
+  animation: wx-drift-x-rev 9.5s ease-in-out infinite alternate;
+}
+
+@keyframes wx-drift-x {
+  from {
+    transform: translateX(-4px);
+  }
+  to {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes wx-drift-x-rev {
+  from {
+    transform: translateX(5px);
+  }
+  to {
+    transform: translateX(-5px);
+  }
+}
+
+.wx-rain-drop {
+  animation: wx-rain-fall 0.85s linear infinite;
+}
+
+@keyframes wx-rain-fall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-5px, 16px);
+  }
+}
+
+.wx-star-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wx-twinkle 2.1s ease-in-out infinite alternate;
+}
+
+@keyframes wx-twinkle {
+  from {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+.wx-sun-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wx-sun-rotate 18s linear infinite;
+}
+
+@keyframes wx-sun-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Honored pros golden shimmer sweep */
+.proxi-honor-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.proxi-honor-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 232, 130, 0.28) 45%,
+    rgba(255, 255, 255, 0.36) 50%,
+    transparent 70%
+  );
+  transform: translateX(-140%);
+  animation: proxi-shine-sweep 4.6s ease-in-out infinite;
+}
+
+@keyframes proxi-shine-sweep {
+  0%,
+  55% {
+    transform: translateX(-140%);
+  }
+  100% {
+    transform: translateX(140%);
+  }
+}
+
+/* Refined staggered appearance for trade section headings */
+.proxi-trade-title-in {
+  animation: proxi-trade-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes proxi-trade-rise {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Material-Flask expressive spring & fluid morph animations */
+.proxi-flask-card {
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1.35, 0.36, 1),
+    box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.proxi-flask-card:hover {
+  transform: translateY(-3px) scale(1.015);
+}
+
+.proxi-flask-card:active {
+  transform: scale(0.97);
+  transition-duration: 0.14s;
+}
+
+.proxi-flask-sheet {
+  animation: proxi-flask-sheet-in 0.38s cubic-bezier(0.22, 1.28, 0.36, 1) both;
+}
+
+@keyframes proxi-flask-sheet-in {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.proxi-flask-backdrop {
+  animation: proxi-flask-fade 0.22s ease-out both;
+}
+
+@keyframes proxi-flask-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.proxi-flask-float {
+  animation: proxi-flask-breathe 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+@keyframes proxi-flask-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-2.5px) scale(1.05);
+  }
+}
+
+.proxi-play-pulse {
+  animation: proxi-play-wave 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes proxi-play-wave {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.92);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.52);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.52);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-phase-in,
+  .wx-cloud-drift,
+  .wx-cloud-drift-slow,
+  .wx-rain-drop,
+  .wx-star-twinkle,
+  .wx-sun-spin,
+  .proxi-honor-shine::after,
+  .proxi-trade-title-in,
+  .proxi-flask-sheet,
+  .proxi-flask-backdrop,
+  .proxi-flask-float,
+  .proxi-play-pulse {
+    animation: none !important;
+  }
+  .proxi-flask-card {
+    transition: none !important;
+  }
+}
+
+/* Bold rich brown multi-stop gradient for mobile app tap buttons & popup headers */
+.bg-brown-bold-gradient {
+  background-image: linear-gradient(
+    135deg,
+    #230e05 0%,
+    #4a2511 38%,
+    #783b19 72%,
+    #a85221 100%
+  );
+}
+
+/* Tactile Mobile App Tap Button — Rich Brown Bold Gradient + White */
+.btn-tap-brown {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 52px;
+  padding: 0.75rem 1.35rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-image: linear-gradient(
+    135deg,
+    #230e05 0%,
+    #4a2511 38%,
+    #7a3c19 72%,
+    #ad5522 100%
+  );
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 10px 22px -10px rgba(35, 14, 5, 0.65),
+    0 4px 10px -4px rgba(74, 37, 17, 0.4);
+  transition:
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 140ms ease,
+    box-shadow 140ms ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-tap-brown:hover:not(:disabled) {
+  filter: brightness(1.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 14px 26px -10px rgba(35, 14, 5, 0.72),
+    0 6px 12px -4px rgba(74, 37, 17, 0.45);
+}
+
+.btn-tap-brown:active:not(:disabled) {
+  transform: scale(0.968);
+  filter: brightness(0.96);
+}
+
+.btn-tap-brown:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+/* Tactile Mobile App Tap Button — Crisp White with Brown Ink & Border */
+.btn-tap-white {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 52px;
+  padding: 0.75rem 1.35rem;
+  border-radius: 1rem;
+  border: 1.5px solid rgba(74, 37, 17, 0.26);
+  background-color: #ffffff;
+  color: #4a2511;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  box-shadow:
+    0 6px 16px -8px rgba(35, 14, 5, 0.2),
+    inset 0 -2px 0 rgba(74, 37, 17, 0.06);
+  transition:
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dark .btn-tap-white {
+  background-color: #2c2623;
+  color: #f7e6d6;
+  border-color: rgba(224, 176, 132, 0.32);
+}
+
+.btn-tap-white:hover:not(:disabled) {
+  background-color: #f8f5f2;
+  border-color: rgba(74, 37, 17, 0.55);
+}
+
+.dark .btn-tap-white:hover:not(:disabled) {
+  background-color: #38302c;
+  border-color: rgba(224, 176, 132, 0.55);
+}
+
+.btn-tap-white:active:not(:disabled) {
+  transform: scale(0.968);
+}
+
+/* WordPress-style Centered Popup Form System (WPForms / Gravity Forms feel) */
+.wp-form-popup {
+  border-radius: 1.75rem;
+  background-color: #ffffff;
+  border: 1px solid rgba(74, 37, 17, 0.14);
+  box-shadow:
+    0 28px 64px -18px rgba(24, 12, 6, 0.48),
+    0 8px 20px -8px rgba(24, 12, 6, 0.22);
+  overflow: hidden;
+  animation: wp-popup-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dark .wp-form-popup {
+  background-color: #1f1c1a;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+@keyframes wp-popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.wp-brown-header {
+  background-image: linear-gradient(
+    135deg,
+    #210d04 0%,
+    #4a2511 40%,
+    #783b19 76%,
+    #a55120 100%
+  );
+  color: #ffffff;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.wp-field-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #2b1810;
+  letter-spacing: -0.005em;
+}
+
+.dark .wp-field-label {
+  color: #f4ece5;
+}
+
+.wp-input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 0.95rem;
+  border-radius: 0.875rem;
+  border: 1.5px solid #d1d5db;
+  background-color: #f8f9fb;
+  color: #1f1b18;
+  font-size: 16px;
+  line-height: 1.35;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.wp-input::placeholder {
+  color: #7c756f;
+  font-size: 0.925rem;
+}
+
+.wp-input:focus {
+  outline: none;
+  border-color: #4a2511;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3.5px rgba(74, 37, 17, 0.14);
+}
+
+.dark .wp-input {
+  background-color: #2b2725;
+  border-color: #463f3b;
+  color: #f4f4f6;
+}
+
+.dark .wp-input:focus {
+  border-color: #d9a06c;
+  background-color: #221f1d;
+  box-shadow: 0 0 0 3.5px rgba(217, 160, 108, 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wp-form-popup {
+    animation: none !important;
+  }
+  .btn-tap-brown,
+  .btn-tap-white {
+    transition: none !important;
+  }
+}
+
+/* Tactile 3D beveled card finish without altering layout or content */
+.card-3d {
+  transform: perspective(900px) translateZ(0);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.34) inset,
+    0 -3px 0 rgba(0, 0, 0, 0.24) inset,
+    0 4px 0 rgba(31, 24, 20, 0.16),
+    0 14px 26px -10px rgba(20, 14, 10, 0.38),
+    0 6px 12px -6px rgba(20, 14, 10, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.card-3d::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  border-radius: inherit;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.05) 32%,
+    transparent 56%,
+    rgba(0, 0, 0, 0.14) 100%
+  );
+}
+
+.card-3d:hover {
+  transform: perspective(900px) translateY(-4px) rotateX(1.5deg);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.42) inset,
+    0 -3px 0 rgba(0, 0, 0, 0.26) inset,
+    0 7px 0 rgba(31, 24, 20, 0.15),
+    0 20px 32px -12px rgba(20, 14, 10, 0.46),
+    0 10px 18px -8px rgba(20, 14, 10, 0.26);
+}
+
+.card-3d:active {
+  transform: perspective(900px) translateY(1px) scale(0.985);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.22) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.24) inset,
+    0 2px 0 rgba(31, 24, 20, 0.2),
+    0 6px 14px -6px rgba(20, 14, 10, 0.34);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-3d {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Yango-style animated search map card effects */
+.yango-route-flow {
+  animation: yango-dash 1.3s linear infinite;
+}
+
+@keyframes yango-dash {
+  from {
+    stroke-dashoffset: 10;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.yango-radar-ring {
+  animation: yango-pulse-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes yango-pulse-ring {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+.yango-radar-dot {
+  animation: yango-dot-blink 1.6s ease-in-out infinite;
+}
+
+@keyframes yango-dot-blink {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+}
+
+.yango-pin-pop {
+  animation: yango-pin-in 320ms cubic-bezier(0.22, 1.35, 0.36, 1) both;
+}
+
+@keyframes yango-pin-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -68%) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yango-route-flow,
+  .yango-radar-ring,
+  .yango-radar-dot,
+  .yango-pin-pop {
+    animation: none !important;
+  }
+}
+
+/* Stock-market style animated wave statistics in dashboard */
+.proxi-wave-line {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation:
+    proxi-wave-draw 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    proxi-wave-breathe 4.4s ease-in-out 1.15s infinite;
+}
+
+.proxi-wave-area {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation:
+    proxi-wave-area-in 0.9s ease-out 0.18s forwards,
+    proxi-wave-sway 5.2s ease-in-out 1.1s infinite;
+}
+
+.proxi-wave-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: proxi-wave-pulse 2s ease-out infinite;
+}
+
+.proxi-wave-wind {
+  animation: proxi-wind-drift 6.5s ease-in-out infinite;
+}
+
+@keyframes proxi-wave-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes proxi-wave-breathe {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.2px);
+  }
+}
+
+@keyframes proxi-wave-area-in {
+  from {
+    opacity: 0;
+    transform: scaleY(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes proxi-wave-sway {
+  0%,
+  100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  50% {
+    transform: translateY(-1.5px) scaleY(1.03);
+  }
+}
+
+@keyframes proxi-wave-pulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.9;
+  }
+  65% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+@keyframes proxi-wind-drift {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proxi-wave-line,
+  .proxi-wave-area,
+  .proxi-wave-dot,
+  .proxi-wave-wind {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+  }
+}
+

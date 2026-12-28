@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Proxi, services à domicile</title>
+<meta name="claude:search" content="Prototype d’application de services à domicile. On choisit un métier, le prestataire disponible le plus proche est attribué, puis on suit la mission côté client et côté prestataire. La carte et les positions sont simulées.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef2f7;--card:#fff;--ink:#14213d;--mute:#56627a;--blue:#2447d5;--sun:#ffb703;--line:#cfd7e6;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1729;--card:#19233b;--ink:#eef2fb;--mute:#a5b0c8;--blue:#7e96ff;--line:#34415f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1729;--card:#19233b;--ink:#eef2fb;--mute:#a5b0c8;--blue:#7e96ff;--line:#34415f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding:16px}
+h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0 0 10px;line-height:1.1}
+h1{font-size:28px}h2{font-size:19px;margin-top:16px}
+button{font:600 15px Figtree,system-ui,sans-serif;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px;cursor:pointer}
+button.on{border-color:var(--blue);color:var(--blue)}
+button.go{width:100%;background:var(--sun);border-color:var(--sun);color:#14213d;margin-top:10px}
+button:disabled{opacity:.5}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+svg{width:100%;background:var(--card);border-radius:18px;margin-top:10px}
+.box{background:var(--card);border-radius:14px;padding:14px;margin-top:10px}
+p{margin:4px 0;color:var(--mute)}
+input{display:block;width:100%;margin-top:12px;padding:13px 16px;font:16px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px}
+.img{float:right;width:64px;height:64px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-size:32px}
+.box .go{clear:both}
+label{display:block;margin-top:10px}
+select{display:block;width:100%;padding:13px;margin-top:12px;font:16px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px}
+[hidden]{display:none!important}
+.choix{display:block;width:100%;margin-top:14px;padding:26px 18px;text-align:left;font-size:20px}
+.choix small{display:block;font-weight:400;font-size:14px;margin-top:4px}
+a{color:var(--blue);font-weight:600}
+.photo{position:relative;overflow:hidden;aspect-ratio:1/1;border-radius:16px;margin-top:10px;display:flex;align-items:flex-end;color:#fff;cursor:pointer;background-size:cover;background-position:center}
+.photo>i{position:absolute;right:8px;top:0;font-size:96px;font-style:normal;opacity:.55}
+.photo>div{position:relative;width:100%;padding:36px 14px 12px;background:linear-gradient(transparent,rgba(8,14,30,.92) 40%)}
+.photo b{font-size:20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+textarea{display:block;width:100%;padding:12px;font:16px Figtree,system-ui,sans-serif;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;margin-top:8px}
+.star{padding:6px 10px;font-size:22px;color:var(--sun)}
+.accueil{position:fixed;inset:0;z-index:20;overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column;justify-content:space-between;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(12px + env(safe-area-inset-bottom,0px));color:#fff;text-align:center}
+.accueil h2{font-size:30px}.accueil p,.accueil a{color:#fff}.accueil>div,.accueil footer{width:100%;max-width:400px;margin:auto}.accueil>div{margin-top:0}.accueil footer{font-size:12px;line-height:1.5;margin-bottom:0}
+.lien{display:block;text-align:center;padding:12px;border-radius:12px;margin-top:8px;background:#25d366;color:#062b16;text-decoration:none}.rond{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:auto}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+#bar button{flex:1;max-width:120px;border:0;padding:6px 2px;font-size:12px}#bar button span{display:block;font-size:22px}
+main{padding-bottom:90px}
+input[type=checkbox]{display:inline-block;width:20px;height:20px;margin:0 8px 0 0;vertical-align:middle;padding:0}.coche{margin:0;padding:10px;background:var(--card);border:1.5px solid var(--line);border-radius:12px}
+#menu{position:fixed;right:14px;bottom:calc(152px + env(safe-area-inset-bottom,0px));z-index:11;display:grid;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px}
+#garde{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:11;width:60px;height:60px;border-radius:50%;background:#0a8f46;border:0;padding:8px}a.lien.bleu{background:var(--blue);color:var(--card)}.row .lien,.row button{margin-top:6px}
+.film{position:relative;height:190px;border-radius:16px;overflow:hidden;background:#172a5c;color:#fff;text-align:center}.film div{position:absolute;inset:0;display:grid;place-content:center;padding:16px;font-size:18px;opacity:0;animation:scene 16s infinite}.film span{font-size:58px}
+.film div:nth-child(2){animation-delay:4s}.film div:nth-child(3){animation-delay:8s}.film div:nth-child(4){animation-delay:12s}@keyframes scene{0%,23%{opacity:1}25%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.film{height:auto}.film div{position:static;opacity:1;animation:none}}
+video{width:100%;border-radius:16px}footer.pied{margin-top:16px;border-top:1px solid var(--line);padding-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.defile{overflow:hidden}.piste{display:flex;width:max-content;animation:defile 25s linear infinite}.piste:active,.piste:hover{animation-play-state:paused}.bande{display:flex;gap:8px;padding-right:8px}
+.tuile{width:130px;height:130px;border-radius:16px;color:#fff;display:grid;place-content:center;text-align:center}.tuile span{font-size:48px}@keyframes defile{to{transform:translateX(-50%)}}
+.confiance{display:flex;gap:12px;align-items:center;width:92%}.confiance.inv{flex-direction:row-reverse;margin-left:auto;text-align:right}.confiance>span{font-size:38px;animation:flotte 2.5s ease-in-out infinite alternate}@keyframes flotte{to{transform:translateY(-8px) rotate(6deg)}}
+@supports(animation-timeline:view()){.confiance{animation:entre linear both;animation-timeline:view();animation-range:entry 0% entry 90%}.confiance.inv{animation-name:entre2}}@keyframes entre{from{opacity:0;transform:translateX(-60px)}}@keyframes entre2{from{opacity:0;transform:translateX(60px)}}
+@media(prefers-reduced-motion:reduce){.piste,.confiance,.confiance.inv,.confiance>span{animation:none}.defile{overflow-x:auto}}
+body{overflow-x:clip}img,video,svg{max-width:100%}main,.box,.photo{overflow-wrap:anywhere}
+.confiance,.confiance.inv{animation:none!important}.confiance>span{animation:none}
+.accueil button.go,.accueil button{margin-top:8px}.accueil h2{font-size:26px}
+.equipe{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}figure{margin:0;text-align:center;font-size:13px}figure svg{border-radius:12px}
+.pied button{flex:1 1 40%}
+@media(min-width:800px){main{max-width:960px}#l{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px;align-items:start}#l>h2,#l>svg,#l>.box,#l>button{grid-column:1/-1}#l>svg,#l>.box{max-width:520px;width:100%;justify-self:center}.equipe{grid-template-columns:repeat(6,1fr)}form.box{max-width:520px;margin-inline:auto}}
+.accueil svg.scene{flex:1 0 130px;width:100%;max-width:520px;margin:6px auto;background:none;border-radius:0}
+.scene *{animation-duration:16s;animation-iteration-count:infinite;animation-timing-function:linear}
+.ouvrier{animation-name:marche}@keyframes marche{0%,26%{transform:translateX(64px);opacity:1}50%{transform:translateX(196px)}58%,78%{transform:translateX(258px)}90%{transform:translateX(180px);opacity:1}96%{transform:translateX(150px);opacity:0}100%{transform:translateX(64px);opacity:0}}
+.porte{transform-origin:208px 0;animation-name:porte}@keyframes porte{0%,48%{transform:none}52%,60%{transform:scaleX(.15)}64%,76%{transform:none}79%,88%{transform:scaleX(.15)}93%,100%{transform:none}}
+.tel{animation-name:prend}@keyframes prend{0%,3%{transform:translate(-8px,28px)}10%,100%{transform:none}}
+.tel2{opacity:0;animation-name:recu}@keyframes recu{0%,13%{opacity:0}15%,25%{opacity:1}27%,100%{opacity:0}}
+.outil{opacity:0;animation-name:travail}@keyframes travail{0%,59%{opacity:0}62%,68%,74%{opacity:1}65%,71%{opacity:.2}78%,100%{opacity:0}}
+.salut{transform-origin:7px -30px;animation-name:salut}.salut2{transform-origin:7px -30px;animation-name:salut}@keyframes salut{0%,79%{transform:none}82%,88%{transform:rotate(-100deg)}85%,91%{transform:rotate(-60deg)}95%,100%{transform:none}}
+.ouvrier .j1{transform-origin:-4px -11px;animation:pas .5s ease-in-out infinite alternate}.ouvrier .j2{transform-origin:4px -11px;animation:pas .5s ease-in-out -.5s infinite alternate}@keyframes pas{from{transform:rotate(12deg)}to{transform:rotate(-12deg)}}
+.leg{opacity:0}.l0{animation-name:a0}.l1{animation-name:a1}.l2{animation-name:a2}.l3{animation-name:a3}.l4{animation-name:a4}@keyframes a0{0%,13%{opacity:1}14%,100%{opacity:0}}@keyframes a1{0%,13%{opacity:0}14%,26%{opacity:1}27%,100%{opacity:0}}@keyframes a2{0%,26%{opacity:0}27%,52%{opacity:1}53%,100%{opacity:0}}@keyframes a3{0%,52%{opacity:0}53%,78%{opacity:1}79%,100%{opacity:0}}@keyframes a4{0%,78%{opacity:0}79%,98%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.scene *{animation:none!important}.ouvrier{transform:translateX(196px)}.l0{opacity:1}}
+button.confiance{text-align:left;cursor:pointer}button.confiance.inv{text-align:right;display:flex}
+.entree{animation:monte .7s ease-out both}@keyframes monte{from{opacity:0;transform:translateY(24px)}}
+.equipe.duo{grid-template-columns:1fr 1fr;max-width:420px;margin:auto}.duo figure{animation:flotte2 3s ease-in-out infinite alternate}.duo figure+figure{animation-delay:-1.5s}@keyframes flotte2{to{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.entree,.duo figure{animation:none}}
+</style>
+</head>
+<body>
+<main><header><button id="back" data-a="retour">← Retour</button><button id="me" data-a="moi" aria-label="Mon espace"></button></header>
+<input id="q" type="search" placeholder="Rechercher un service ou un nom" aria-label="Rechercher">
+<div id="v"></div><p><small>Démonstration : prestataires, numéros et paiements fictifs. Les comptes restent sur cet appareil.</small></p></main>
+<nav id="bar" aria-label="Navigation" hidden></nav>
+<script>
+const I={Plomberie:'🔧',Coiffure:'✂️','Ménage':'🧹','Électricité':'💡'},C={Plomberie:'#1d5c8f',Coiffure:'#8a2f6b','Ménage':'#19705a','Électricité':'#8a5a00'},T={Plomberie:5000,Coiffure:3000,'Ménage':4000,'Électricité':5000};
+const SV={Plomberie:['Réparer une fuite','Déboucher un évier','Installer un robinet'],Coiffure:['Tresses','Coupe','Soins à domicile'],'Ménage':['Nettoyage complet','Lessive','Repassage'],'Électricité':['Dépannage','Pose de prises','Installer un ventilateur']};
+const base=[['Awa','Coiffure',361,6,'Marché'],['Koffi','Plomberie',515,8,'Gare'],['Moussa','Plomberie',943,4,'École'],['Fatou','Ménage',632,5,'Pharmacie'],['Yao','Électricité',711,10,'Mairie'],['Mariam','Ménage',1273,3,'Stade'],['Ibrahim','Électricité',762,7,'Carrefour'],['Aline','Coiffure',894,2,'Église']].map((a,i)=>({id:i,nom:a[0],m:a[1],d:a[2],ans:a[3],q:a[4],tel:'07 00 00 00 0'+(i+1),prix:T[a[1]],bio:`Je travaille à domicile depuis ${a[3]} ans. Ponctualité et travail soigné.`,sv:SV[a[1]].join(', ')}));
+['Menuiserie','Peinture','Mécanique','Couture','Jardinage','Climatisation'].forEach(m=>I[m]='🛠️');
+let F=[];
+[['Kouassi','Plomberie',2400,'Riviera, Cocody'],['Grâce','Coiffure',3100,'Angré, Cocody'],['Adama','Ménage',4800,'II Plateaux, Cocody'],['Hervé','Électricité',6500,'Blockhaus, Cocody'],['Salimata','Couture',9000,'Adjamé, Abidjan'],['Junior','Mécanique',12000,'Yopougon, Abidjan'],['Nadège','Coiffure',15000,'Marcory, Abidjan'],['Bakary','Peinture',19000,'Abobo, Abidjan'],['Clarisse','Ménage',40000,'Grand-Bassam'],['Sékou','Menuiserie',230000,'Yamoussoukro'],['Armand','Climatisation',345000,'Bouaké'],['Kwame','Plomberie',550000,'Accra, Ghana'],['Issa','Jardinage',1100000,'Ouagadougou, Burkina Faso'],['Fama','Couture',2500000,'Dakar, Sénégal']].forEach((a,k)=>base.push({id:8+k,nom:a[0],m:a[1],d:a[2],q:a[3],ans:2+k%7,tel:'07 00 00 00 '+(10+k),prix:5000,bio:'Profil d’exemple. Travail soigné et ponctuel.',sv:(SV[a[1]]||[a[1]]).join(', ')}));
+const zone=p=>p.d<=1500?'Dans votre quartier':p.d<=8000?'Dans votre commune':p.d<=30000?'Dans votre ville':p.q.includes(',')&&p.d>400000?'Dans d’autres pays':'Dans d’autres villes';
+const E=['En attente','Acceptée, en route','Arrivé','En cours','Terminée'];
+let D={u:null,actif:false,o:[],pro:null};
+try{D=Object.assign(D,JSON.parse(localStorage.getItem('proxi2'))||{})}catch(e){}
+const FOND="linear-gradient(#101d47,#2a3f86)";
+const bonhomme=(t,p)=>`<g><circle cy="-44" r="9" fill="#8d5524"/>${p?'<path d="M-10-47q2-13 10-13t10 13z" fill="#ffb703"/>':'<path d="M-10-45q0-14 10-14t10 14q-10-8-20 0z" fill="#1b1b1b"/>'}<path d="M-9-34H9L11-10H-11z" fill="${t}"/><path class="j1" d="M-4-11V8" stroke="#dfe6ff" stroke-width="6" stroke-linecap="round"/><path class="j2" d="M4-11V8" stroke="#dfe6ff" stroke-width="6" stroke-linecap="round"/><path class="${p?'salut':'salut2'}" d="M7-30L17-20" stroke="#8d5524" stroke-width="5" stroke-linecap="round"/></g>`;
+const SCENE=`<svg class="scene" viewBox="0 0 360 180" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Animation : une personne commande, le prestataire vient, fait le travail puis repart en saluant">
+<path d="M8 150V82l46-32 46 32v68z" fill="#0b1533"/><path d="M24 100h20v20H24z" fill="#ffd166"/><text x="54" y="166" text-anchor="middle" fill="#fff" font-size="11">Atelier</text>
+<path d="M208 150V66l72-42 72 42v84z" fill="#fdf1d6"/><path d="M200 70l80-48 80 48" fill="none" stroke="#e8663d" stroke-width="7"/><text x="280" y="166" text-anchor="middle" fill="#fff" font-size="11">Maison</text>
+<path d="M294 130h36v-34h7v54h-7v-10h-30v10h-6z" fill="#2447d5"/>
+<g transform="translate(312 135)">${bonhomme('#c2417a')}</g><rect class="tel" x="291" y="100" width="9" height="15" rx="2" fill="#111" stroke="#7ee0ff" stroke-width="2"/>
+<g class="ouvrier"><g transform="translate(0 141)">${bonhomme('#19a06f',1)}<rect class="tel2" x="14" y="-27" width="8" height="13" rx="2" fill="#111" stroke="#7ee0ff" stroke-width="2"/></g></g>
+<rect class="porte" x="208" y="92" width="22" height="58" fill="#8a4b25"/>
+<text class="outil" x="272" y="92" font-size="24">✨</text><path d="M0 150H360" stroke="#ffb703" stroke-width="3"/>
+${['Elle prend son téléphone et commande','Le prestataire reçoit la demande','Il marche vers la maison','Il entre et fait le travail','Il salue et repart'].map((t,n)=>`<text class="leg l${n}" x="180" y="14" text-anchor="middle" fill="#fff" font-size="13">${t}</text>`).join('')}</svg>`;
+const AV=[[0,5,'Nadia','Belles tresses, à l’heure.'],[0,4,'Serge','Bon travail.'],[1,5,'Carine','Fuite réparée rapidement.'],[2,3,'Paul','Correct, un peu en retard.'],[3,5,'Aïcha','Maison très propre.'],[4,4,'Didier','Panne trouvée vite.'],[6,5,'Estelle','Très professionnel.'],[7,4,'Rose','Coupe réussie.']].map(a=>({p:a[0],note:a[1],client:a[2]+' (exemple)',com:a[3]}));
+const avisDe=id=>AV.concat(D.o).filter(o=>o.p==id&&o.note);
+const lignes=l=>l.map(o=>`<div class="box"><b>${'★'.repeat(o.note)}</b> pour ${esc(get(o.p)?.nom)}<p>${esc(o.client)} : ${esc(o.com)}</p></div>`).join('')||'<div class="box">Pas encore d’avis.</div>';
+const ETAPES=[['nom','Comment vous appelez-vous ?','text'],['tel','Votre numéro de téléphone','tel'],['q','Votre quartier','text'],['mdp','Choisissez un mot de passe','password']];
+let step=0,W={},tab='Stats',H=[],sel=null,vue='start',arg=0,filtre='Tous',ouvert=false,rayon=1e9,note=5;
+const save=()=>{try{localStorage.setItem('proxi2',JSON.stringify(D))}catch(e){}};
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const P=()=>D.pro?[...base,D.pro]:base,get=i=>P().find(p=>p.id==i),role=()=>D.actif&&D.u?D.u.role:null;
+const net=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const moy=p=>{const n=avisDe(p.id);return n.length?(n.reduce((s,o)=>s+o.note,0)/n.length).toFixed(1)+' ★ ('+n.length+' avis)':'Pas encore d’avis'};
+const btn=(a,t,go)=>`<button class="${go?'go':''}" data-a="${a}">${t}</button>`;
+const appel=p=>`<div class="row">${p.id==99?`<a class="lien" href="tel:${esc(p.tel.replace(/[^0-9+]/g,''))}">📞 Appeler</a><a class="lien" target="_blank" rel="noopener" href="https://wa.me/${(p.wa||'').replace(/\D/g,'')}">💬 WhatsApp</a>`:'<button data-a="fictif">📞 Appeler</button><button data-a="fictif">💬 WhatsApp</button>'}</div>`;
+const GARDE={Cocody:[['Malika (ex Ste Marie)','27 22 48 69 20','07 00 77 74 12'],['Latrille','27 22 46 40 04','07 57 49 08 40'],['Sainte Cécile','27 22 42 63 35','07 03 93 83 97'],['du Lycée Technique','27 22 44 60 77','07 07 03 77 72'],['de la Riviera','07 58 17 62 14']],Yopougon:[['Beyniouah','27 23 46 01 02','07 79 33 82 24']],Abobo:[['Sainte Anne','07 07 87 31 47']],'Bouaké':[['Koko','07 57 14 38 35'],['Moderne Kennedy','27 31 62 42 04'],['Laël','07 47 12 00 27']]};
+let ville='Cocody';
+const ext=(u,t)=>`<a class="lien bleu" target="_blank" rel="noopener" href="${u}">${t}</a>`,q_=encodeURIComponent;
+let qg='';
+function pharmas(){const t=net(qg.trim()),l=[ville,...Object.keys(GARDE).filter(v=>v!=ville)].flatMap(v=>GARDE[v].map(p=>[v,...p])).filter(p=>net(p[0]+' pharmacie '+p[1]).includes(t)).slice(0,20);
+ return l.map(p=>{const n='Pharmacie '+p[1]+' '+p[0];return `<div class="photo" style="background:#0a6b37;cursor:default"><i aria-hidden="true">✚</i><div><b>Pharmacie ${p[1]}</b><br>${p[0]}${p[0]==ville?'':' (hors de votre sélection)'}<br>${p.slice(2).join(' / ')}</div></div><div class="row">${p.slice(2).map((x,k)=>`<a class="lien" href="tel:+225${x.replace(/ /g,'')}">📞 Appeler${p.length>3?' '+(k+1):''}</a>`).join('')}</div>${ext('https://www.google.com/maps/dir/?api=1&destination='+q_(n),'📍 Itinéraire et distance')}<div class="row">${ext('https://www.google.com/search?q='+q_(n),'Google')}${ext('https://www.facebook.com/search/top?q='+q_(n),'Facebook')}</div>`}).join('')||'<div class="box">Aucune pharmacie trouvée dans cette sélection. Élargissez avec Google ci-dessous.</div>'}
+function garde(){const ok=Date.now()<Date.parse('2026-12-26T08:00:00Z');
+ return `<h2>Pharmacies de garde</h2><input id="qg" type="search" value="${esc(qg)}" placeholder="Rechercher une pharmacie ou une commune" aria-label="Rechercher une pharmacie"><div class="grid" style="margin-top:8px">${Object.keys(GARDE).map(v=>`<button class="${v==ville?'on':''}" data-a="ville:${v}">${v}</button>`).join('')}</div>${ext('https://www.google.com/maps/search/'+q_('pharmacie de garde près de moi'),'🗺️ Carte autour de moi')}<div class="box">${ok?'Semaine du 19 au 25 décembre 2026, sélection partielle. Appelez avant de vous déplacer.':'La liste enregistrée a expiré.'} Urgences (SAMU) : 185.</div>${ok?`<div id="lg">${pharmas()}</div>`:''}${ext('https://www.google.com/search?q='+q_('pharmacie de garde '+ville+' cette semaine'),'Liste à jour sur Google')}`}
+document.addEventListener('input',e=>{if(e.target.id!='qg')return;qg=e.target.value;const l=document.getElementById('lg');if(l)l.innerHTML=pharmas()});
+let cat='Restaurants',ql='';
+function lieux(){const z=ql.trim()||'Cocody Abidjan',t=q_(cat+' '+z);
+ return `<div class="box">Résultats pour « ${esc(z)} ». Ils s’ouvrent sur la plateforme choisie.</div>`+ext('https://www.google.com/maps/search/'+t,'🗺️ Google Maps : carte, avis, appel')+ext('https://www.google.com/search?q='+t,'Google')+(cat=='Hôtels'?ext('https://www.booking.com/searchresults.fr.html?ss='+q_(z),'Booking.com'):'')+ext('https://www.tripadvisor.fr/Search?q='+t,'Tripadvisor')+ext('https://www.facebook.com/search/top?q='+t,'Facebook')}
+document.addEventListener('input',e=>{if(e.target.id!='ql')return;ql=e.target.value;document.getElementById('lr').innerHTML=lieux()});
+let plus=0,film='';
+const PAGES={'À propos':'Proxi est une plateforme ivoirienne en préparation qui relie les particuliers aux prestataires de services à domicile.\n\nNotre ambition : trouver vite un professionnel près de chez soi et donner plus de visibilité aux artisans.',
+'Nos rôles':'Mettre en relation clients et prestataires.\n\nAfficher les prestataires présents, du plus proche au plus éloigné.\n\nSuivre chaque mission et recueillir les avis.',
+'En savoir plus':'1. Créez votre compte.\n2. Choisissez un métier et un prestataire.\n3. Commandez puis suivez l’arrivée.\n4. Notez le travail réalisé.',
+'Recommandations':'Décrivez précisément votre besoin.\n\nConvenez du prix de la mission avant le début des travaux.\n\nPayez après avoir vérifié le résultat.',
+'Conseils':'Vérifiez l’identité de la personne à la porte.\n\nPrévenez un proche et restez joignable.\n\nRangez vos objets de valeur.\n\nEn cas de danger, appelez la police au 170 ou 111.',
+'Notre équipe':'Des ouvriers et des personnels de service aux savoir-faire variés.',
+'Contact':'Téléphone : 07 00 00 00 00 (fictif)\nE-mail : contact@exemple.com'};
+function ouvrier(c,outil,nom,femme){return `<figure><svg viewBox="0 0 100 100" role="img" aria-label="Illustration : ${nom}" style="margin:0;background:${c}"><path d="M18 100q4-36 32-36t32 36z" fill="#fff"/><path d="M38 66h24v34H38z" fill="#2447d5"/>${femme?'<path d="M28 66V42q0-24 22-24t22 24v24z" fill="#1b1b1b"/>':''}<circle cx="50" cy="44" r="18" fill="#8d5524"/><path d="M29 36q3-24 21-24t21 24z" fill="#ffb703"/><circle cx="43" cy="44" r="2"/><circle cx="57" cy="44" r="2"/><path d="M43 52q7 6 14 0" fill="none" stroke="#000" stroke-width="2"/><text x="70" y="90" font-size="24">${outil}</text></svg><figcaption>${nom}</figcaption></figure>`}
+const equipe=()=>`<div class="equipe">${[['#1d5c8f','🔧','Plombier'],['#8a2f6b','✂️','Coiffeuse',1],['#19705a','🧹','Agente de ménage',1],['#8a5a00','💡','Électricien'],['#3b4a6b','🪚','Menuisier'],['#7a3b2e','🎨','Peintre']].map(a=>ouvrier(...a)).join('')}</div>`;
+const POURQUOI=[['Des prestataires identifiés',[['Ce que nous demandons','Chaque prestataire saisit son nom, son téléphone, son quartier et un numéro de pièce d’identité.'],['Ce qui sera fait avant le lancement','La pièce et un selfie devront être contrôlés avant la publication du profil.'],['Votre réflexe','À la porte, demandez à voir la pièce et comparez le nom et le visage.']],[['#19705a','🪪','Agente de service',1],['#1d5c8f','🔧','Plombier']]],
+['Des missions traçables',[['Chaque commande est suivie','En attente, acceptée, arrivée, en cours, terminée : vous voyez où en est la mission.'],['En cas de problème','Le nom et le téléphone du prestataire restent liés à la commande.'],['Au lancement','Un serveur sécurisé devra conserver cet historique et un bouton d’urgence sera à prévoir.']],[['#8a5a00','💡','Électricienne',1],['#3b4a6b','🚚','Livreur']]],
+['Des avis après la mission',[['Noter en quelques secondes','Après la prestation, donnez une note sur 5 et un commentaire.'],['Choisir en connaissance de cause','Les notes et commentaires sont visibles sur la page du prestataire.'],['Un avis utile','Parlez de la ponctualité, de la qualité et du respect du prix convenu.']],[['#8a2f6b','✂️','Coiffeuse',1],['#7a3b2e','🎨','Peintre']]],
+['Vos précautions',[['Avant','Convenez du prix et prévenez un proche de l’heure de passage.'],['Pendant','Restez joignable et rangez argent et objets de valeur.'],['En cas de danger','Mettez-vous à l’abri et appelez la police au 170 ou 111.']],[['#19705a','🧹','Agente de ménage',1],['#1d5c8f','🪚','Menuisier']]]];
+const pourquoi=k=>{const p=POURQUOI[k];return `<div class="entree"><h2>${p[0]}</h2><div class="equipe duo">${p[2].map(a=>ouvrier(...a)).join('')}</div></div>${p[1].map((x,n)=>`<div class="box entree" style="animation-delay:${(n+1)*.2}s"><b>${x[0]}</b><p>${x[1]}</p></div>`).join('')}<p><small>Personnages illustrés. Version de démonstration : les identités ne sont pas encore vérifiées.</small></p>${btn('go:home','Retour à la page principale',1)}`};
+const page=k=>`<h2>${k}</h2>${equipe()}${(D.photos||[]).map(p=>`<img src="${p}" alt="Photo de l’équipe" style="width:100%;border-radius:14px;margin-top:8px">`).join('')}<div class="box"><p style="white-space:pre-line">${esc(texte(k))}</p></div><p><small>Personnages illustrés, en attendant les photos de l’équipe.</small></p>${btn('go:home','Retour à la page principale',1)}`;
+const texte=k=>(D.txt||{})[k]??PAGES[k];
+function bas(){const c=(D.com||[]).map(c=>({...c,note:0})).reverse().concat(AV).slice(0,3);
+ return `<h2>Comment ça se passe</h2>${film?`<video src="${film}" autoplay muted loop playsinline controls></video>`:`<div class="film" aria-label="Animation de démonstration">${[['📱','Elle commande depuis chez elle'],['🛵','Le prestataire vient à la maison'],['🔧','Il fait le travail'],['⭐','Elle note le prestataire']].map(a=>`<div><span>${a[0]}</span>${a[1]}</div>`).join('')}</div>`}
+ <h2>Nos services en images</h2><div class="defile"><div class="piste">${[0,1].map(n=>`<div class="bande" ${n?'aria-hidden="true"':''}>${[['🔧','Plomberie'],['✂️','Coiffure'],['🧹','Ménage'],['💡','Électricité'],['🪚','Menuiserie'],['🎨','Peinture'],['🚗','Mécanique'],['🧵','Couture'],['🌿','Jardinage'],['❄️','Climatisation']].map((a,k)=>`<div class="tuile" style="background:${['#1d5c8f','#8a2f6b','#19705a','#8a5a00'][k%4]}"><span>${a[0]}</span>${a[1]}</div>`).join('')}</div>`).join('')}</div></div>
+ <h2>Pourquoi nous faire confiance</h2>${[['🪪','Des prestataires identifiés','Le numéro d’une pièce d’identité est demandé à l’inscription. Sa vérification sera obligatoire au lancement.'],['📍','Des missions traçables','Chaque commande garde le nom, le téléphone et le suivi, pour agir en cas de problème.'],['⭐','Des avis après la mission','Les notes des clients aident à choisir en connaissance de cause.'],['🛡️','Vos précautions','Vérifiez l’identité à la porte, gardez un proche informé et rangez vos objets de valeur.']].map((a,k)=>`<button data-a="pourquoi:${k}" class="box confiance ${k%2?'inv':''}"><span aria-hidden="true">${a[0]}</span><div><b>${a[1]}</b><p>Lire la page</p></div></button>`).join('')}<p><small>Version de démonstration : les identités ne sont pas encore vérifiées.</small></p>
+ <h2>Commentaires</h2>${c.map(a=>`<div class="box">${esc(a.client)} : ${esc(a.com)}</div>`).join('')}
+ <footer class="pied">${Object.keys(PAGES).map(k=>btn('page:'+k,k)).join('')}${D.sansAdmin?'':btn('go:admin','Admin')}</footer>`}
+const photo=p=>`<div class="photo" data-a="voir:${p.id}" role="button" tabindex="0" style="background:${p.img?`url(${p.img}) center/cover`:(C[p.m]||'#3b4a6b')}">${p.img?'':`<i aria-hidden="true">${(I[p.m]||'🛠️')}</i>`}<div><b>${esc(p.nom)}</b>, ${p.m}<br>${p.ans} ans d’expérience, ${p.prix} FCFA par mission<br>${esc(p.tel)}, ${esc(p.q)}, ${km(p.d)}<br>${moy(p)}</div></div>${appel(p)}`;
+const present=p=>p.id!=99||Date.now()-(p.vu||0)<864e5;
+const km=d=>(d/1000).toLocaleString('fr',{maximumFractionDigits:2})+' km';
+function carte(l){if(!l.length)return'';
+ const s=l.find(p=>p.id==sel)||l[0],xy=p=>{const g=p.id*2.4,r=35+95*Math.log(p.d/200+1)/Math.log(Math.max(...l.map(z=>z.d))/200+1);return[Math.round(160+r*Math.cos(g)),Math.round(150+r*Math.sin(g))]};
+ let h='<svg viewBox="0 0 320 300" style="background:var(--card);border-radius:16px;margin-top:10px" aria-label="Carte simulée">';
+ for(let i=20;i<320;i+=56)h+=`<path d="M${i} 0V300M0 ${i}H320" stroke="var(--line)" stroke-width="6" opacity=".45"/>`;
+ const[x,y]=xy(s);h+=`<path d="M160 150H${x}V${y}" fill="none" stroke="var(--blue)" stroke-width="4" stroke-dasharray="8 4"/>`;
+ l.forEach(p=>{const[a,b]=xy(p);h+=`<g data-a="sel:${p.id}" style="cursor:pointer"><circle cx="${a}" cy="${b}" r="18" fill="transparent"/><circle cx="${a}" cy="${b}" r="${p==s?11:7}" fill="var(--sun)"/><text x="${a}" y="${b-13}" text-anchor="middle" font-size="11" fill="var(--ink)">${esc(p.nom)} ${km(p.d)}</text></g>`});
+ return h+`<circle cx="160" cy="150" r="9" fill="var(--blue)"/><text x="160" y="170" text-anchor="middle" font-size="11" fill="var(--ink)">Vous</text></svg><div class="box"><b>${esc(s.nom)}</b>, ${s.m}<p>${km(s.d)}, ${s.d<=3000?'environ '+Math.ceil(s.d/80)+' min à pied':zone(s).toLowerCase()}</p>${btn('voir:'+s.id,'Voir sa page',1)}</div>`}
+function liste(){const v0=document.getElementById('q').value,t=net(F.length&&v0==F.join(', ')?'':v0.trim());
+ const x=P().filter(p=>present(p)&&(!F.length||F.includes(p.m))&&p.d<=rayon&&net(p.nom+' '+p.m+' '+p.sv).includes(t)).sort((a,b)=>a.d-b.d);const tous=x.length,n=(P().filter(present).length>20?20:10)+plus;x.splice(n);return carte(x.slice(0,8))+x.map((p,k)=>(k&&zone(x[k-1])==zone(p)?'':'<h2>'+zone(p)+'</h2>')+'<div>'+photo(p)+'</div>').join('')+(tous>x.length?btn('plus','En savoir plus de résultats'):'')||'<div class="box">Aucun résultat. Changez la recherche ou les filtres.</div>'}
+const contact=p=>`<div class="box"><p>Appel : ${esc(p.tel)}</p><p>WhatsApp : ${esc(p.wa||p.tel)}</p>${p.id==99?`<a class="lien" href="tel:${esc(p.tel.replace(/[^0-9+]/g,''))}">Appeler</a><a class="lien" target="_blank" rel="noopener" href="https://wa.me/${(p.wa||'').replace(/\D/g,'')}">Écrire sur WhatsApp</a>`:'<p>Numéro fictif : appel et WhatsApp désactivés pour les exemples.</p>'}</div>`;
+const coms=id=>(D.com||[]).filter(c=>c.p==id).map(c=>`<p>${esc(c.client)} : ${esc(c.com)}</p>`).join('')||'<p>Pas encore de commentaire.</p>';
+const cats=()=>[...new Set([...Object.keys(I),...(D.cats||[])])];
+const PUB=[[1,0,'Nouvelles tresses disponibles cette semaine.'],[2,1,'Fuite réparée ce matin dans le secteur de la Gare.'],[3,3,'Offre de grand nettoyage pour les fêtes.']].map(a=>({id:a[0],p:a[1],txt:a[2]}));
+const pubs=()=>PUB.concat(D.pubs||[]).reverse();
+function pub(x){const p=get(x.p);if(!p)return'';const r=role(),moi=r=='p'&&p.id==99;
+ return `<div class="box"><b>${esc(p.nom)}</b>, ${p.m}<p>${esc(x.txt)}</p>${x.img?`<img src="${x.img}" alt="Photo de la publication" style="width:100%;border-radius:12px">`:''}${(D.pc||[]).filter(c=>c.pub==x.id).map(c=>`<p><b>${esc(c.client)}</b> : ${esc(c.com)}</p>${c.rep?`<p style="margin-left:16px">↳ ${esc(p.nom)} : ${esc(c.rep)}</p>`:moi?`<textarea id="rep${c.id}" placeholder="Votre réponse" aria-label="Réponse"></textarea>${btn('rep:'+c.id,'Répondre')}`:''}`).join('')}${r=='c'?`<textarea id="pc${x.id}" placeholder="Commenter cette publication" aria-label="Commentaire"></textarea>${btn('pc:'+x.id,'Commenter')}`:''}</div>`}
+const liste_pub=l=>l.map(pub).join('')||'<div class="box">Aucune publication.</div>';
+function trajet(d){const v=D.mode=='véhicule',min=Math.ceil(d/(v?333:80));
+ return `<div class="box"><b>Trajet</b><div class="row">${['pied','véhicule'].map(m=>`<button class="${(D.mode||'pied')==m?'on':''}" data-a="mode:${m}">${m=='pied'?'🚶 À pied':'🛵 Véhicule'}</button>`).join('')}</div>${btn('gps',D.gps?'Désactiver le GPS':'Activer le GPS',1)}${D.gps?`<p aria-live="polite">GPS simulé actif. Distance ${km(d)}, environ ${min<60?min+' min':Math.round(min/60)+' h'}, arrivée vers ${new Date(Date.now()+min*6e4).toLocaleTimeString('fr',{hour:'2-digit',minute:'2-digit'})}.</p>`:'<p>Activez le GPS pour voir la distance et l’heure d’arrivée.</p>'}</div>`}
+let ct='Aperçu';
+const champ=(id,l,val='',t='text')=>`<label>${l}<input id="${id}" type="${t}" value="${esc(val)}" required></label>`;
+const fiche=(pro,u={})=>champ('nom','Nom complet',u.nom)+champ('tel',pro?'Numéro d’appel':'Téléphone',u.tel,'tel')+(pro?champ('cni','Numéro de pièce d’identité (fictif pour la démo, non public)',u.cni)+champ('wa','Numéro WhatsApp avec indicatif (ex. 225…)',u.wa,'tel'):'')+champ('qu','Quartier',u.q)+(pro?`<label>Métier (choisissez ou ajoutez le vôtre)<input id="met" list="ml" value="${esc(u.m)}" required></label><datalist id="ml">${cats().map(m=>`<option value="${esc(m)}">`).join('')}</datalist>`+champ('ans','Années d’expérience',u.ans,'number')+champ('prix','Tarif par mission (FCFA)',u.prix,'number')+champ('sv','Mes services',u.sv)+`<label>Parlez de vous<textarea id="bio">${esc(u.bio)}</textarea></label><label>Photo<input id="img" type="file" accept="image/*"></label>`:'');
+function mission(o,cotePro){const p=get(o.p);if(!p)return'';
+ let h=`<div class="box"><b>${cotePro?esc(o.client):esc(p.nom)}</b>, ${p.m}, ${p.prix} FCFA<p>${o.e==-2?'Annulée par le client':o.e<0?'Refusée':E[o.e]}</p>`;
+ if(cotePro){if(o.e>=0&&o.e<4)h+=btn('etape:'+o.id,['Accepter','Je suis arrivé','Commencer','Terminer'][o.e],1)+(o.e==0?btn('refus:'+o.id,'Refuser'):'');if(o.note)h+=`<p>${'★'.repeat(o.note)} ${esc(o.com)}</p>`}
+ else if(o.e>=0&&o.e<4)h+=btn('etape:'+o.id,'Simuler l’étape suivante')+(o.e<2?btn('annul:'+o.id,'Annuler la commande'):'');
+ else if(o.e==4){h+=o.note?`<p>Votre avis : ${'★'.repeat(o.note)} ${esc(o.com)}</p>`:`<div>${[1,2,3,4,5].map(n=>`<button class="star" data-a="note:${n}" aria-label="${n} sur 5">${n<=note?'★':'☆'}</button>`).join('')}</div><textarea id="com${o.id}" placeholder="Votre commentaire"></textarea>${btn('avis:'+o.id,'Publier mon avis',1)}`}
+ return h+'</div>'}
+function draw(){
+ const r=role(),u=D.u;let h='';
+ if(vue=='start')h=`<div class="accueil" style='background:${FOND}'><div><h2>Proxi, le service vient à vous</h2><p>Qui êtes-vous ?</p>${btn('choix:c','Particulier, je commande',1)}${btn('choix:p','Prestataire, je travaille',1)}<div style="margin-top:8px">${btn('go:conn','S’inscrire / Se connecter')}</div><a href="#" data-a="google" style="display:inline-block;margin-top:12px;text-decoration:underline">Continuer avec Google</a><p id="gm" aria-live="polite" style="font-size:13px"></p></div>${SCENE}<footer>Plomberie, coiffure, ménage, électricité<br>Contact : 07 00 00 00 00 (fictif), contact@exemple.com<br>© 2026 Proxi. Démonstration.</footer></div>`;
+ else if(vue=='home'){h='<h2>Trouvez un prestataire</h2>'+(r?'':btn('go:avis','★ Avis des clients'))+`<div style="text-align:right;margin-top:10px"><button data-a="filtres" aria-label="Filtres" aria-expanded="${ouvert}">⏷ ☰</button></div>`
+  +(ouvert?`<input id="qm" type="search" placeholder="Rechercher un métier ou un service" aria-label="Rechercher un métier"><div class="grid" style="margin:8px 0">${cats().map(m=>`<label class="coche" data-k="${esc(net(m+' '+P().filter(p=>present(p)&&p.m==m).map(p=>p.sv).join(' ')+' '+(SV[m]||'')))}"><input type="checkbox" value="${esc(m)}" ${F.includes(m)?'checked':''}>${esc(m)}</label>`).join('')}</div><div class="grid">${[1050,3000,30000,1e9].map(x=>`<button class="${x==rayon?'on':''}" data-a="r:${x}">${x==1e9?'Partout':km(x)}</button>`).join('')}</div>`:'')+`<div id="l">${liste()}</div>${bas()}`}
+ else if(vue=='avis')h='<h2>Avis des clients</h2>'+lignes(AV.concat(D.o.filter(o=>o.note)).reverse());
+ else if(vue=='regc'){const e=ETAPES[step];h=`<h2>Créer mon compte</h2><p>Étape ${step+1} sur 5</p><progress value="${step+1}" max="5" style="width:100%"></progress><form class="box">${e?`<label>${e[1]}<input id="w" type="${e[2]}" value="${esc(W[e[0]])}" required></label>`:`<h2 style="margin:0">Vérifiez vos informations</h2><p>Nom : ${esc(W.nom)}</p><p>Téléphone : ${esc(W.tel)}</p><p>Quartier : ${esc(W.q)}</p>`}<button type="button" class="go" data-a="${e?'suiv':'conf'}">${e?'Suivant':'Confirmer mon inscription'}</button>${step?'<button type="button" data-a="prec">Précédent</button>':''}</form>${btn('go:home','Continuer sans compte')}`}
+ else if(vue=='regp'){const pro=vue=='regp';h=`<h2>${pro?'Rejoignez les prestataires et recevez des missions':'Commandez un service à domicile'}</h2><form class="box">${fiche(pro)}${champ('mdp','Mot de passe','','password')}${btn('creer:'+(pro?'p':'c'),'Créer mon compte',1).replace('<button','<button type="button"')}</form>${pro?'':btn('go:home','Continuer sans compte')}`}
+ else if(vue=='voir'){const p=get(arg),avis=avisDe(p.id);
+  h=photo(p)+`${trajet(p.d)}<h2>Publications</h2>${liste_pub(pubs().filter(x=>x.p==p.id))}${r=='c'?btn('fav:'+p.id,(D.fav||[]).includes(p.id)?'♥ Abonné, ne plus suivre':'♡ Suivre'):''}<a class="lien" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Je vous recommande '+p.nom+', '+p.m+', sur Proxi.')}">Recommander à un proche</a><div class="box"><h2 style="margin:0">Commentaires</h2>${coms(p.id)}${r=='c'?`<textarea id="c" placeholder="Votre commentaire"></textarea>${btn('com:'+p.id,'Publier',1)}`:r?'':'<p>Créez un compte particulier pour commenter.</p>'}</div><div class="box"><h2 style="margin:0">À propos</h2><p>${esc(p.bio)}</p><h2>Services</h2><p>${esc(p.sv)}</p><h2>Itinéraire jusqu’à vous</h2><svg viewBox="0 0 300 120" role="img" aria-label="Trajet simulé"><path d="M30 95H110V40H210V70H270" fill="none" stroke="var(--blue)" stroke-width="5"/><circle cx="30" cy="95" r="9" fill="var(--sun)"/><circle cx="270" cy="70" r="9" fill="var(--blue)"/></svg><p>Départ ${esc(p.q)}, ${km(p.d)}, ${zone(p).toLowerCase()}</p><h2>Avis</h2>${avis.map(o=>`<p>${'★'.repeat(o.note)} ${esc(o.client)} : ${esc(o.com)}</p>`).join('')||'<p>Pas encore d’avis.</p>'}</div>`+(r=='p'?'':btn('cmd:'+p.id,'Commander cette prestation',1))}
+ else if(vue=='garde')h=garde();
+ else if(vue=='lieux')h=`<h2>${cat}</h2><input id="ql" type="search" value="${esc(ql)}" placeholder="Quartier, ville ou nom" aria-label="Rechercher"><div id="lr">${lieux()}</div>`;
+ else if(vue=='page')h=page(arg);
+ else if(vue=='pourquoi')h=pourquoi(arg);
+ else if(vue=='admin')h=`<h2>Admin</h2><form class="box">${Object.keys(PAGES).map((k,n)=>`<label>${k}<textarea id="t${n}">${esc(texte(k))}</textarea></label>`).join('')}<label>Photo de l’équipe (avec l’accord des personnes)<input id="ph" type="file" accept="image/*"></label><label>Vidéo (MP4)<input id="vid" type="file" accept="video/*"></label><button type="button" class="go" data-a="publierpages">Enregistrer</button></form>${btn('lien',D.sansAdmin?'Réafficher le lien Admin':'Enlever le lien Admin')}${D.sansAdmin?'<p>Lien masqué. Pour revenir ici, ajoutez #admin à la fin de l’adresse.</p>':''}`;
+ else if(vue=='inscr')h=`<h2>S’inscrire</h2><p>Quel compte voulez-vous créer ?</p>${btn('choix:c','Compte particulier',1)}${btn('choix:p','Compte prestataire',1)}`;
+ else if(vue=='conn')h=`<h2>S’inscrire / Se connecter</h2><form class="box">${champ('lt','Votre numéro de téléphone','','tel')}<button type="button" class="go" data-a="entrer">Se connecter</button><p id="lm" aria-live="polite"></p><p><small>Démonstration : seuls les comptes créés sur cet appareil sont reconnus, sans vérification du mot de passe.</small></p></form>${btn('go:inscr','Créer un compte')}`;
+ else if(vue=='cmds')h=`<h2>Mes commandes</h2>${D.o.filter(o=>o.mine).reverse().map(o=>mission(o)).join('')||'<div class="box">Aucune commande. Choisissez un prestataire sur l’accueil.</div>'}`;
+ else if(vue=='profil'){const mes=D.o.filter(o=>o.mine).reverse(),ab=P().filter(p=>(D.fav||[]).includes(p.id));
+  h=`<h2>Mon tableau de bord</h2>${u.img?`<img class="rond" src="${u.img}" alt="Ma photo">`:''}<div class="grid">${['Aperçu','Abonnements','Publications','Mes avis','Profil'].map(t=>`<button class="${t==ct?'on':''}" data-a="ct:${t}">${t}</button>`).join('')}</div>`;
+  if(ct=='Aperçu')h+=`<div class="box">Commandes : <b>${mes.length}</b><br>En cours : <b>${mes.filter(o=>o.e>=0&&o.e<4).length}</b><br>Prestataires suivis : <b>${ab.length}</b></div>`+btn('nav:cmds','Voir mes commandes',1);
+  if(ct=='Abonnements')h+=ab.filter(present).map(photo).join('')||'<div class="box">Aucun prestataire suivi présent. Touchez « Suivre » sur une page.</div>';
+  if(ct=='Publications')h+=liste_pub(pubs().filter(x=>ab.some(p=>p.id==x.p)).concat(pubs().filter(x=>!ab.some(p=>p.id==x.p))));
+  if(ct=='Mes avis')h+=mes.filter(o=>o.e==4).map(o=>mission(o)).join('')||'<div class="box">Vous pourrez donner votre avis après une prestation terminée.</div>';
+  if(ct=='Profil')h+=`<form class="box">${fiche(false,u)}<label>Photo de profil<input id="img" type="file" accept="image/*"></label><button type="button" class="go" data-a="maj">Enregistrer</button></form>`+btn('logout','Se déconnecter')}
+ else if(vue=='dash'){const p=D.pro,l=D.o.filter(o=>o.p==p.id||o.ref?.includes(p.id)).reverse(),mien=l.filter(o=>o.p==p.id),fin=mien.filter(o=>o.e==4),ann=l.filter(o=>o.e<0||o.p!=p.id),av=avisDe(p.id);
+  h=`<h2>Tableau de bord</h2><div class="box" aria-live="polite"><b>${present(p)?'🟢 Vous êtes présent':'⚪ Vous êtes absent'}</b><p>${present(p)?'Visible jusqu’à '+new Date(p.vu+864e5).toLocaleString('fr',{weekday:'long',hour:'2-digit',minute:'2-digit'}):'Vous n’apparaissez ni sur la page principale ni dans la recherche.'}</p>${btn('presence',present(p)?'Me mettre absent':'Je suis présent',1)}</div><div class="grid" style="margin-top:8px">${['Stats','Commandes','Annulées','Avis','Mes services','Publications'].map(t=>`<button class="${t==tab?'on':''}" data-a="tab:${t}">${t}</button>`).join('')}</div>`;
+  if(tab=='Stats')h+=[['Commandes reçues',l.length],['Terminées',fin.length],['Annulées ou refusées',ann.length]].map(x=>`<div class="box">${x[0]} : <b>${x[1]}</b><progress value="${x[1]}" max="${l.length||1}" style="width:100%"></progress></div>`).join('')+`<div class="box"><b>${fin.length*p.prix} FCFA</b> gagnés<p>${moy(p)}</p></div>`;
+  if(tab=='Publications')h+=`<form class="box"><textarea id="tp" placeholder="Partagez une réalisation ou une offre" aria-label="Publication"></textarea><label>Photo<input id="ip" type="file" accept="image/*"></label><button type="button" class="go" data-a="publier">Publier</button></form>`+liste_pub(pubs().filter(x=>x.p==p.id));
+  if(tab=='Commandes')h+=trajet(p.d)+btn('test','Recevoir une commande test',1)+mien.filter(o=>o.e>=0).map(o=>mission(o,1)).join('');
+  if(tab=='Annulées')h+=ann.map(o=>`<div class="box"><b>${esc(o.client)}</b><p>${o.e==-2?'Annulée par le client':'Refusée par vous'}</p></div>`).join('')||'<div class="box">Aucune commande annulée.</div>';
+  if(tab=='Avis')h+=lignes(av)+`<div class="box"><h2 style="margin:0">Commentaires</h2>${coms(p.id)}</div><div class="box">${(D.fav||[]).includes(p.id)?'Un client vous a ajouté à ses favoris.':'Pas encore dans les favoris.'}</div>`;
+  if(tab=='Mes services')h+=p.sv.split(',').map(x=>`<div class="box">${esc(x.trim())}</div>`).join('')+photo(p)+`<form class="box">${fiche(true,p)}<button type="button" class="go" data-a="maj">Mettre à jour ma page</button></form>`;
+  h+=btn('logout','Se déconnecter')}
+ 
+ const bar=document.getElementById('bar');bar.hidden=!r||['start','inscr','conn','regc','regp'].includes(vue);
+ bar.innerHTML=[['go:home','🏠','Accueil',vue=='home'],['nav:cmds','📋','Commandes',vue=='cmds'||(vue=='dash'&&tab=='Commandes')],['go:avis','⭐','Avis',vue=='avis'],['moi','📊','Tableau de bord',vue=='profil'||(vue=='dash'&&tab!='Commandes')]].map(b=>`<button data-a="${b[0]}" class="${b[3]?'on':''}"><span aria-hidden="true">${b[1]}</span>${b[2]}</button>`).join('');
+ document.getElementById('v').innerHTML=h;document.body.style.overflow=vue=='start'?'hidden':'';
+ document.getElementById('q').hidden=vue!='home';document.getElementById('back').style.visibility=vue=='start'?'hidden':'visible';{const k=document.getElementById('back'),esp=vue=='dash'||vue=='profil';k.textContent=esp?'Voir la page principale':'← Retour';k.dataset.a=esp?'go:home':'retour'}
+ const me=document.getElementById('me');me.hidden=true;me.textContent=r=='p'?'📋 Tableau de bord':'👤 Mon profil';
+}
+const val=i=>document.getElementById(i).value.trim();
+const lire=(pro)=>Object.assign({nom:val('nom'),tel:val('tel'),q:val('qu')},pro?{cni:val('cni'),wa:val('wa'),m:val('met'),ans:+val('ans'),prix:+val('prix'),sv:val('sv'),bio:val('bio')}:{});
+function fini(){save();draw();scrollTo(0,0)}
+function enreg(pro){const d=lire(pro);if(pro){const t=d.m.replace(/[<>&"'`:]/g,'').trim()||'Autre';d.m=cats().find(c=>net(c)==net(t))||t[0].toUpperCase()+t.slice(1);if(!cats().includes(d.m))D.cats=[...(D.cats||[]),d.m]}const f=document.getElementById('img')?.files[0];
+ if(pro)D.pro={id:99,d:300,...D.pro,...d};D.u={...D.u,nom:d.nom,tel:d.tel,q:d.q};D.compte={...D.compte,[D.u.role]:D.u};
+ if(!f)return fini();const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),m=Math.min(im.width,im.height);c.width=c.height=500;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,500,500);const src=c.toDataURL('image/jpeg',.8);if(pro)D.pro.img=src;else{D.u.img=src;D.compte.c=D.u}fini()};im.onerror=fini;im.src=URL.createObjectURL(f)}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;
+ const [a,x]=b.dataset.a.split(':'),o=D.o.find(o=>o.id==x);
+ if(a=='creer'){if(!b.form.reportValidity())return;D.u={role:x};D.pro=x=='p'?null:D.pro;D.o=D.o.filter(o=>x!='p'||o.p!=99);D.actif=true;H=[['start',0]];vue=x=='p'?'dash':'home';return enreg(x=='p')}
+ if(a=='maj'){if(!b.form.reportValidity())return;return enreg(D.u.role=='p')}
+ if(a=='menu'){const n=document.getElementById('menu');n.hidden=!n.hidden;return}
+ if(a=='lieux'){cat=x;ql='';if(vue!='lieux')H.push([vue,arg]);vue='lieux';return fini()}
+ if(a=='google'){ev.preventDefault();document.getElementById('gm').textContent='La connexion Google n’est pas encore active. Elle sera branchée sur la version en ligne.';return}
+ if(a=='entrer'){const n=t=>(t||'').replace(/\D/g,''),c=Object.values(D.compte||{}).find(c=>n(c.tel)&&n(c.tel)==n(val('lt')));if(!c){document.getElementById('lm').textContent='Aucun compte avec ce numéro sur cet appareil. Créez un compte.';return}D.u=c;D.actif=true;H=[['start',0]];vue=c.role=='p'?'dash':'home';return fini()}
+ if(a=='fictif'){b.textContent='Numéro fictif';return}
+ const avant=[vue,arg];
+ if(a=='retour'&&vue=='regc'&&step){step--;return draw()}
+ if(a=='retour'){if(vue=='dash'||vue=='home'){H=[];vue='start'}else[vue,arg]=H.pop()||['start',0];return fini()}
+ if(a=='sel'){sel=x;document.getElementById('l').innerHTML=liste();return}
+ if(a=='choix'){const c=D.u?.role==x?D.u:D.compte?.[x];if(c){D.u=c;D.actif=true;vue=x=='p'?'dash':'home'}else{D.actif=false;vue=x=='p'?'regp':'regc'}}
+ if(a=='suiv'){const i=document.getElementById('w');i.value=i.value.trim();if(!i.reportValidity())return;W[ETAPES[step][0]]=i.value;step++;return draw()}
+ if(a=='prec'){step--;return draw()}
+ if(a=='conf'){D.u={role:'c',nom:W.nom,tel:W.tel,q:W.q};D.compte={...D.compte,c:D.u};D.actif=true;W={};step=0;H=[['start',0]];vue='home';return fini()}
+ if(a=='fav'){const l=D.fav||[];D.fav=l.includes(+x)?l.filter(i=>i!=x):[...l,+x]}
+ if(a=='com'){const t=val('c');if(!t)return;D.com=[...(D.com||[]),{p:+x,client:D.u.nom,com:t}]}
+ if(a=='tab')tab=x;
+ if(a=='ct')ct=x;
+ if(a=='plus')plus+=10;
+ if(a=='page'){vue='page';arg=x}
+ if(a=='pourquoi'){vue='pourquoi';arg=x}
+ if(a=='lien')D.sansAdmin=!D.sansAdmin;
+ if(a=='publierpages'){D.txt={};Object.keys(PAGES).forEach((k,n)=>D.txt[k]=val('t'+n));const v=document.getElementById('vid').files[0];if(v)film=URL.createObjectURL(v);vue='home';const ph=document.getElementById('ph').files[0];if(ph){const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,700/im.width);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);D.photos=[...(D.photos||[]),c.toDataURL('image/jpeg',.7)].slice(-4);fini()};im.src=URL.createObjectURL(ph)}}
+ if(a=='ville')ville=x;
+ if(a=='mode')D.mode=x;
+ if(a=='gps')D.gps=!D.gps;
+ if(a=='pc'){const t=val('pc'+x);if(!t)return;D.pc=[...(D.pc||[]),{id:Date.now(),pub:+x,client:D.u.nom,com:t}]}
+ if(a=='rep'){const t=val('rep'+x);if(!t)return;D.pc.find(c=>c.id==x).rep=t}
+ if(a=='publier'){const t=val('tp'),fi=document.getElementById('ip').files[0];if(!t)return;const n={id:Date.now(),p:99,txt:t},fin=()=>{D.pubs=[...(D.pubs||[]),n];fini()};if(!fi)return fin();const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,600/im.width);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);n.img=c.toDataURL('image/jpeg',.7);fin()};im.onerror=fin;im.src=URL.createObjectURL(fi);return}
+ if(a=='presence')D.pro.vu=present(D.pro)?0:Date.now();
+ if(a=='annul')o.e=-2;
+ if(a=='choix'){step=0;W={}}
+ if(a=='go')vue=x;
+ if(a=='moi'){vue=role()=='p'?'dash':'profil';tab='Stats'}
+ if(a=='nav'){if(role()=='p'){vue='dash';tab='Commandes'}else vue=x}
+ if(a=='voir'){vue='voir';arg=x}
+ if(a=='filtres')ouvert=!ouvert;
+ if(a=='f')filtre=x;if(a=='r')rayon=+x;
+ if(a=='login'){D.actif=true;vue=D.u.role=='p'?'dash':'home'}
+ if(a=='logout'){D.actif=false;vue='start'}
+ if(a=='cmd'){if(role()!='c')vue='regc';else{D.o.push({id:Date.now(),p:+x,e:0,mine:true,client:D.u.nom});vue='cmds'}}
+ if(a=='test')D.o.push({id:Date.now(),p:99,e:0,client:'Client Démo (fictif)'});
+ if(a=='etape')o.e++;
+ if(a=='refus'){const p=get(o.p),n=P().filter(q=>present(q)&&q.m==p.m&&q.id!=p.id).sort((a,b)=>a.d-b.d)[0];if(o.mine&&n&&!(o.ref||[]).includes(n.id)){o.ref=[...(o.ref||[]),o.p];o.p=n.id}else o.e=-1}
+ if(a=='note')note=+x;
+ if(a=='avis'){o.note=note;o.com=val('com'+x);note=5}
+ if(a=='logout')H=[];else if(vue!=avant[0]||arg!=avant[1])H.push(avant);
+ if(vue!=avant[0])return fini();
+ save();draw()});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('.photo'))e.target.click()});
+document.addEventListener('submit',e=>{e.preventDefault();document.querySelector('[data-a=suiv]')?.click()});
+document.getElementById('q').addEventListener('input',()=>{F=[];document.querySelectorAll('.coche input').forEach(c=>c.checked=false);document.getElementById('l').innerHTML=liste()});
+document.addEventListener('input',e=>{if(e.target.id!='qm')return;const t=net(e.target.value.trim());document.querySelectorAll('.coche').forEach(c=>c.hidden=!c.dataset.k.includes(t))});
+document.addEventListener('change',e=>{if(e.target.type!='checkbox')return;const v=e.target.value;F=e.target.checked?[...F,v]:F.filter(x=>x!=v);document.getElementById('q').value=F.join(', ');ouvert=false;draw()});
+if(location.hash=='#admin')vue='admin';
+addEventListener('hashchange',()=>{if(location.hash=='#admin'){H.push([vue,arg]);vue='admin';draw()}});
+draw();
+</script></body></html>
