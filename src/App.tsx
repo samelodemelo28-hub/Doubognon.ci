@@ -907,6 +907,56 @@ export default function App() {
   const isDashboardView = vue === 'dash' || vue === 'profil';
   const hideTopHeader = vue !== 'home';
 
+  const handleGoogleLogin = async (
+    targetRole: UserRole,
+    profile: { email: string; displayName: string; photoURL?: string },
+  ) => {
+    const cloudSnapshot = await fetchCloudStateSnapshot();
+    const existingCandidate = state.compte?.[targetRole];
+    const isSameAccount =
+      existingCandidate &&
+      (!existingCandidate.email ||
+        !profile.email ||
+        existingCandidate.email.toLowerCase() === profile.email.toLowerCase());
+    const existingAcc = isSameAccount ? existingCandidate : undefined;
+    const mergedAcc = {
+      role: targetRole,
+      nom: existingAcc?.nom || profile.displayName,
+      tel: existingAcc?.tel || '',
+      q: existingAcc?.q || '',
+      idType: existingAcc?.idType || 'CNI',
+      cni: existingAcc?.cni,
+      idPhoto: existingAcc?.idPhoto,
+      email: profile.email || existingAcc?.email,
+      img: profile.photoURL || existingAcc?.img,
+      mdpHash: existingAcc?.mdpHash,
+      mdpSalt: existingAcc?.mdpSalt,
+      rememberDevice: true,
+    };
+    updateState((prev) => ({
+      ...prev,
+      ...(cloudSnapshot?.fav ? { fav: cloudSnapshot.fav } : {}),
+      ...(cloudSnapshot?.likes ? { likes: cloudSnapshot.likes } : {}),
+      ...(cloudSnapshot?.o?.length && !prev.o.length ? { o: cloudSnapshot.o } : {}),
+      u: mergedAcc,
+      compte: { ...prev.compte, [targetRole]: mergedAcc },
+      actif: true,
+    }));
+    syncUserProfileToCloud(mergedAcc).catch(() => undefined);
+    if (targetRole === 'p' && state.pro) {
+      syncProviderProfileToCloud(state.pro).catch(() => undefined);
+    }
+    setHistory([{ vue: 'start', arg: 0 }]);
+    if (targetRole === 'p') {
+      setProviderTab('Stats');
+      setVue(state.pro ? 'dash' : 'regp');
+    } else {
+      setClientTab('Aperçu');
+      setVue('profil');
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
   if (vue === 'start') {
     return (
       <SiteConfigProvider
@@ -921,6 +971,7 @@ export default function App() {
             setLoginRole('c');
             navigate('conn', 0, true);
           }}
+          onGoogleLogin={handleGoogleLogin}
           onBrowseGuest={() => navigate('home', 0, true)}
           onOpenInfoPage={(key) => navigate('page', key, true)}
         />
@@ -1559,46 +1610,7 @@ export default function App() {
               }
               window.scrollTo({ top: 0, behavior: 'auto' });
             }}
-            onGoogleLogin={async (targetRole, profile) => {
-              const cloudSnapshot = await fetchCloudStateSnapshot();
-              const existingAcc = state.compte?.[targetRole];
-              const mergedAcc = {
-                role: targetRole,
-                nom: existingAcc?.nom || profile.displayName,
-                tel: existingAcc?.tel || '',
-                q: existingAcc?.q || '',
-                idType: existingAcc?.idType || 'CNI',
-                cni: existingAcc?.cni,
-                idPhoto: existingAcc?.idPhoto,
-                email: profile.email || existingAcc?.email,
-                img: existingAcc?.img || profile.photoURL,
-                mdpHash: existingAcc?.mdpHash,
-                mdpSalt: existingAcc?.mdpSalt,
-                rememberDevice: true,
-              };
-              updateState((prev) => ({
-                ...prev,
-                ...(cloudSnapshot?.fav ? { fav: cloudSnapshot.fav } : {}),
-                ...(cloudSnapshot?.likes ? { likes: cloudSnapshot.likes } : {}),
-                ...(cloudSnapshot?.o?.length && !prev.o.length ? { o: cloudSnapshot.o } : {}),
-                u: mergedAcc,
-                compte: { ...prev.compte, [targetRole]: mergedAcc },
-                actif: true,
-              }));
-              syncUserProfileToCloud(mergedAcc).catch(() => undefined);
-              if (targetRole === 'p' && state.pro) {
-                syncProviderProfileToCloud(state.pro).catch(() => undefined);
-              }
-              setHistory([{ vue: 'start', arg: 0 }]);
-              if (targetRole === 'p') {
-                setProviderTab('Stats');
-                setVue(state.pro ? 'dash' : 'regp');
-              } else {
-                setClientTab('Aperçu');
-                setVue('profil');
-              }
-              window.scrollTo({ top: 0, behavior: 'auto' });
-            }}
+            onGoogleLogin={handleGoogleLogin}
             onGoSignup={(targetRole) => {
               if (targetRole === 'c') setSignupStep(0);
               navigate(targetRole === 'p' ? 'regp' : 'regc', 0, true);

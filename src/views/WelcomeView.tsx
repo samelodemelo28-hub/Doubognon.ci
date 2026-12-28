@@ -3,6 +3,7 @@ import { WelcomeScene } from '../components/Illustrations';
 import { ProxiProWordmark } from '../components/SharedUI';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { INFO_PAGES } from '../data/proxiData';
+import { signInWithGoogle } from '../lib/firebase';
 import { UserRole } from '../types/proxi';
 import welcomeDuoBg from '../assets/images/welcome_duo_bg_1798108631887.jpg';
 
@@ -11,6 +12,10 @@ interface WelcomeViewProps {
   onSelectRole: (role: UserRole) => void;
   onOpenSignup: () => void;
   onOpenLogin: () => void;
+  onGoogleLogin?: (
+    role: UserRole,
+    profile: { email: string; displayName: string; photoURL?: string },
+  ) => void;
   onBrowseGuest: () => void;
   onOpenInfoPage: (key: string) => void;
 }
@@ -43,11 +48,13 @@ export function WelcomeView({
   onSelectRole,
   onOpenSignup,
   onOpenLogin,
+  onGoogleLogin,
   onBrowseGuest,
   onOpenInfoPage,
 }: WelcomeViewProps) {
   const { config } = useSiteConfig();
   const [googleMsg, setGoogleMsg] = useState('');
+  const [googleLoading, setGoogleLoading] = useState(false);
   const pageKeys = infoPageKeys || Object.keys(INFO_PAGES);
   const backdropSrc = config.welcomeBackdropUrl || welcomeDuoBg;
 
@@ -72,7 +79,7 @@ export function WelcomeView({
             <ProxiProWordmark onDark />
           </div>
 
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold leading-tight mt-2 text-balance text-[#4a2511] bg-white/95 px-5 py-1.5 rounded-2xl shadow-md border border-[#ffd60a]/75">
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold leading-tight mt-2 text-balance text-[#4a2511] [text-shadow:0_0_2px_#ffffff,0_1px_0_rgba(255,255,255,0.95),0_-1px_0_rgba(255,255,255,0.95),1px_0_0_rgba(255,255,255,0.95),-1px_0_0_rgba(255,255,255,0.95),0_3px_12px_rgba(255,255,255,0.7)]">
             {config.welcomeTitle || 'Le service vient à vous'}
           </h1>
           <p className="text-xs sm:text-sm text-[#e5e7eb] mt-1 font-medium drop-shadow-sm">
@@ -123,15 +130,32 @@ export function WelcomeView({
         <div className="w-full max-w-sm sm:max-w-md mx-auto flex flex-col items-center">
           <button
             type="button"
-            onClick={() =>
-              setGoogleMsg(
-                'La connexion Google n’est pas encore active sur cette version locale.',
-              )
-            }
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-[#f8fafc] border border-[#4a2511]/25 text-xs sm:text-sm text-[#4a2511] font-semibold underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+            disabled={googleLoading}
+            onClick={async () => {
+              setGoogleMsg('');
+              if (!onGoogleLogin) {
+                onOpenLogin();
+                return;
+              }
+              setGoogleLoading(true);
+              try {
+                const cred = await signInWithGoogle();
+                const u = cred.user;
+                onGoogleLogin('c', {
+                  email: u.email || '',
+                  displayName: u.displayName || 'Particulier',
+                  photoURL: u.photoURL || undefined,
+                });
+              } catch {
+                setGoogleMsg('Connexion Google annulée ou impossible pour le moment.');
+              } finally {
+                setGoogleLoading(false);
+              }
+            }}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-[#f8fafc] border border-[#4a2511]/25 text-xs sm:text-sm text-[#4a2511] font-semibold underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap shadow-xs disabled:opacity-60"
           >
             <GoogleLogo className="w-4 h-4 shrink-0 bg-white rounded-full p-[1px]" />
-            <span>Continuer avec Google</span>
+            <span>{googleLoading ? 'Connexion…' : 'Continuer avec Google'}</span>
           </button>
 
           {googleMsg && (
